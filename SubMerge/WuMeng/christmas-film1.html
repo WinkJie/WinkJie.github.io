@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>把圣诞夜寄给你</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030b12}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:fixed;inset:0;pointer-events:none;color:#fff8e9;text-align:center}
+header{position:absolute;top:8%;width:100%;color:#d6e9de;font:12px Georgia,serif;letter-spacing:.42em}
+#note{opacity:0;position:absolute;left:5%;right:5%;top:72%;text-shadow:0 2px 18px #051012}
+h1{font:400 clamp(24px,4.4vw,68px)/1.2 "Songti SC",SimSun,serif;letter-spacing:.06em;margin:0;text-wrap:balance}
+p{font:clamp(13px,1.4vw,21px)/1.6 "Microsoft YaHei",sans-serif;color:#ffd6b4;margin:.7em 0 0}
+@media(max-height:480px){header{top:4%}#note{top:73%}h1{font-size:clamp(19px,4vh,35px)}p{font-size:12px;margin:.35em 0}}
+</style>
+<script defer src="christmas.js"></script>
+<canvas aria-hidden="true"></canvas>
+<main>
+<header>MERRY CHRISTMAS</header>
+<section id="note"><h1>想陪你过每一个圣诞</h1><p>今晚的愿望很简单。喜欢你，也想让你知道。</p></section>
+</main>
+</html>
