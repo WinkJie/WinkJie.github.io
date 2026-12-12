@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>给你的三束光</title>
+<link rel="stylesheet" href="love.css">
+<script defer src="gift.js"></script>
+<script defer src="photos.js"></script>
+<script defer src="love.js"></script>
+<body>
+<div id="nebula" aria-hidden="true"></div>
+<canvas id="space" aria-hidden="true"></canvas>
+<main class="observatory">
+  <header><span id="to"></span><output id="progress" aria-live="polite"></output></header>
+  <section id="arrival">
+    <h1 id="title"></h1>
+    <p class="intro">宇宙那么大，我还是想把每一束光都寄给你。</p>
+    <button id="ignite">寻找第一束光 <span aria-hidden="true">↗</span></button>
+  </section>
+  <section id="map" hidden aria-label="星图">
+    <div class="star-map">
+      <button class="beacon" style="--x:23%;--y:58%" data-star="0" aria-label="第一束光"><span></span></button>
+      <button class="beacon" style="--x:51%;--y:26%" data-star="1" aria-label="第二束光"><span></span></button>
+      <button class="beacon" style="--x:77%;--y:62%" data-star="2" aria-label="第三束光"><span></span></button>
+    </div>
+    <p id="hint">点亮闪烁的星星</p>
+  </section>
+  <section id="finale" hidden>
+    <h2 id="greeting"></h2>
+    <p id="message"></p>
+    <p id="signature"></p>
+    <button id="memories" hidden>翻看我们的照片 <span aria-hidden="true">↗</span></button>
+    <button id="replay">再看一次</button>
+  </section>
+</main>
+<a class="credit" href="https://images.nasa.gov/details/carina_nebula" target="_blank" rel="noopener noreferrer">Carina Nebula · NASA, ESA, CSA, STScI</a>
+<dialog id="signal" aria-labelledby="subject">
+  <header><h2 id="subject"></h2></header>
+  <img id="snapshot" alt="" hidden>
+  <p id="fragment"></p>
+  <form method="dialog"><button id="accept">收下这束光 <span aria-hidden="true">✦</span></button></form>
+</dialog>
+<dialog id="album" aria-labelledby="album-title">
+  <header><h2 id="album-title">我们的回忆</h2><form method="dialog"><button aria-label="关闭相册">×</button></form></header>
+  <img id="picture" alt="">
+  <footer><button id="previous" aria-label="上一张">←</button><output id="counter"></output><button id="next" aria-label="下一张">→</button></footer>
+</dialog>
+</body>
+</html>

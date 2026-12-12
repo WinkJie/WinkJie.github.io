@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星海圣诞树</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#03020a}
+#nebula{position:fixed;inset:-10%;background:url(carina.jpg) center 47%/cover;opacity:.62;filter:hue-rotate(25deg) saturate(.63);will-change:transform}
+#nebula::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,#050213fa 4%,#08051bbe 44%,#0b041c46 72%,#04020bea),linear-gradient(0deg,#030209ea,transparent 50%)}
+canvas,#photos{position:fixed;inset:0;width:100%;height:100%}canvas{cursor:grab;touch-action:none}
+#photos{pointer-events:none}
+[hidden]{display:none!important}
+.ornament{position:absolute;pointer-events:auto;aspect-ratio:.89;padding:3px 3px 8px;background:#ffe5eb;border:1px solid #fff1e0;border-radius:3px;box-shadow:0 0 14px #f58dc177;cursor:pointer}
+.ornament::before{content:"";position:absolute;bottom:100%;left:50%;height:20%;border-left:1px solid #ffe2e6}
+.ornament img{display:block;width:100%;height:100%;object-fit:cover}
+#code,#wish,#glass{position:fixed;pointer-events:none}
+#code{top:5%;left:5%;margin:0;color:#dac2da;font:clamp(8px,1vw,13px)/1.55 Consolas,monospace}
+#wish{left:68%;right:3%;top:37%;color:#ffebf4}
+#wish-title{font:italic 400 clamp(21px,3.5vw,62px)/1.15 "Segoe Script",Georgia,serif;margin:0;text-shadow:0 0 24px #f48ccf}
+#wish-copy{font:clamp(12px,1.25vw,17px)/1.95 "Microsoft YaHei",sans-serif;white-space:pre-line;color:#f7cde6}
+#glass{left:5%;bottom:8%;font:clamp(20px,3vw,47px) Georgia,serif;letter-spacing:.22em;color:transparent;-webkit-text-stroke:1px #e7abd2aa;filter:drop-shadow(0 0 7px #ff93c7);opacity:0;animation:show-glass 1.5s 8s forwards}
+@keyframes show-glass{to{opacity:1}}
+dialog{padding:0;border:1px solid #ffd6e7;border-radius:8px;background:#170918}
+dialog::backdrop{background:#09031099}
+#preview{display:block;max-width:90vw;max-height:86vh}
+#close{position:absolute;right:8px;top:8px;border:1px solid #f9c7e27a;border-radius:50%;width:34px;height:34px;background:#1b0c1ccc;color:#fff;font-size:22px;cursor:pointer}
+small{position:fixed;right:12px;bottom:9px;color:#cfb9d3;font:9px Consolas,monospace}
+@media(max-aspect-ratio:5/4){#wish{top:67%;left:4%;right:4%;text-align:center}#glass{bottom:4%;font-size:18px}}
+</style>
+<script defer src="photos.js"></script><script defer src="tree.js"></script>
+</head>
+<body>
+<div id="nebula" aria-hidden="true"></div>
+<canvas role="img" aria-label="深空中的星尘聚成圣诞树"></canvas>
+<pre id="code" aria-hidden="true"></pre>
+<section id="wish"><h1 id="wish-title"></h1><p id="wish-copy"></p></section>
+<div id="glass" aria-hidden="true">星光如愿</div>
+<div id="photos"></div>
+<dialog id="viewer" aria-label="查看照片"><img id="preview" alt="树上的照片"><form method="dialog"><button id="close" aria-label="关闭照片">×</button></form></dialog>
+<small>NASA, ESA, CSA, STScI</small>
+</body>
+</html>

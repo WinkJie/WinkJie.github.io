@@ -1,0 +1,110 @@
+:root {
+  color-scheme: dark;
+  color: #fff4fa;
+  background: #03030d;
+  font-family: "Microsoft YaHei", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100svh; }
+[hidden] { display: none !important; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+main { position: relative; min-height: 100svh; display: grid; place-items: center; padding: 24px; pointer-events: none; }
+section { width: min(100%, 630px); text-align: center; }
+#arrival { margin-top: -3svh; }
+#to { color: #ffd2e5; letter-spacing: .32em; font-size: 13px; }
+h1, h2 { font-family: "Songti SC", "SimSun", Georgia, serif; font-weight: 400; }
+h1 { font-size: clamp(30px, 5vw, 65px); letter-spacing: .06em; margin: .32em 0; text-shadow: 0 0 24px #a967ad75; }
+.intro { color: #c8bdd7; margin-bottom: 2em; }
+button { pointer-events: auto; cursor: pointer; border: 1px solid #fab4d667; border-radius: 99px; padding: 10px 20px; background: #221327; color: #fff0f8; font: inherit; }
+button span { color: #ffc4e3; margin: 0 .25em; }
+button:hover, button:focus-visible { border-color: #ffdaeb; box-shadow: 0 0 22px #e07aa459; }
+#ignite { padding: 12px 24px; box-shadow: 0 0 30px #d178aa37; }
+#letter { align-self: start; margin-top: 51svh; }
+#letter h2 { color: #ffe4f4; font-size: clamp(24px, 3.2vw, 42px); margin: 0 0 .45em; }
+#message { white-space: pre-wrap; line-height: 1.8; color: #f9e8f6; margin: 0; text-shadow: 0 2px 8px #020105; }
+#signature { color: #eeb4d0; margin: .75em 0 1em; font-size: 14px; }
+dialog { width: min(90vw, 620px); border: 1px solid #f7b8d75c; border-radius: 16px; background: #110d1b; padding: 16px; text-align: center; }
+dialog::backdrop { background: #060411bb; }
+header, footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+header h2 { margin: 0; font-size: 20px; }
+header button { padding: 4px 12px; font-size: 22px; }
+#picture { display: block; width: 100%; height: min(54svh, 490px); object-fit: contain; margin: 12px 0; background: #080712; border-radius: 7px; }
+@media (max-width: 600px) { main { padding: 16px; } #message { font-size: 14px; } #letter { margin-top: 47svh; } }
+
+.observatory { min-height: 100svh; }
+.observatory > header { position:absolute; top:0; left:0; width:100%; padding:25px clamp(20px,5vw,76px); color:#dccbe3; font-size:12px; letter-spacing:.15em; }
+#map { position:absolute; inset:0; width:100%; }
+.star-map { position:absolute; inset:0; }
+.beacon { position:absolute; left:var(--x); top:var(--y); transform:translate(-50%,-50%); width:56px;height:56px;padding:0;border:0;background:none;display:grid;place-items:center; }
+.beacon span { display:block;width:8px;height:8px;background:#fff0f9;border-radius:50%;box-shadow:0 0 9px 4px #ffe1ed,0 0 30px 10px #fd73bd91; }
+.beacon:disabled { pointer-events:none; }
+.beacon:disabled span { opacity:.36;box-shadow:0 0 12px 3px #ba9bdf; }
+.beacon.is-kept span { opacity:.85;box-shadow:0 0 16px 5px #ff8ec2; }
+.beacon:not(:disabled) span { animation:signal-pulse 2s ease-in-out infinite; }
+@keyframes signal-pulse { 50% { transform:scale(1.65); box-shadow:0 0 12px 5px #ffe1ed,0 0 45px 12px #fd73bdab; } }
+#hint { position:absolute; bottom:9%;width:100%;color:#cfb5d6;font-size:13px;letter-spacing:.18em; }
+#signal { width:min(92vw, 500px); padding:clamp(20px,5vw,42px); }
+#signal header { justify-content:center; }
+#signal h2 { font-size:clamp(22px,4vw,35px); color:#ffd4e9; }
+#snapshot { display:block; width:100%; max-height:33svh; object-fit:contain; margin-top:18px;border-radius:8px; }
+#fragment { margin:1.2em auto 1.6em;line-height:1.85;white-space:pre-line; }
+#finale { align-self:start;margin-top:52svh; }
+#finale h2 { color:#ffe2f1;font-size:clamp(24px,4vw,43px);margin:0 0 .45em; }
+#finale button { margin:5px; }
+#replay { background:transparent; }
+@media(max-width:600px) { #finale { margin-top:48svh; } }
+@media(prefers-reduced-motion:reduce) { .beacon:not(:disabled) span { animation:none; } }
+
+#nebula {
+  position: fixed;
+  inset: -5%;
+  background: url("carina.jpg") center 58% / cover;
+  filter: saturate(.76) hue-rotate(12deg);
+  opacity: .84;
+  transform: translate3d(var(--shift-x, 0px), var(--shift-y, 0px), 0) scale(1.05);
+  pointer-events: none;
+}
+#nebula::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 34% 46%, #03030ff5 0%, #080416d1 25%, #0d092047 62%, #03030dae 100%),
+    linear-gradient(0deg, #02020f 0%, #0b07192b 32%, #0c0a2b12 76%, #03030ebd 100%);
+}
+.observatory > header { z-index: 1; }
+#arrival {
+  width: min(100%, 1160px);
+  padding: 0 clamp(5px, 3vw, 42px);
+  text-align: left;
+}
+#arrival h1 {
+  font-size: clamp(46px, 8.1vw, 112px);
+  line-height: 1.07;
+  letter-spacing: .075em;
+  color: #fff1e9;
+  text-shadow: 0 2px 40px #140c29;
+}
+#arrival .intro {
+  font-size: clamp(13px, 1.5vw, 19px);
+  letter-spacing: .08em;
+  margin: 1.3em 0 1.8em;
+  color: #eee1e9;
+}
+#ignite { color: #26172b; background: #f7dbd7; border-color: #fff3eb; }
+#ignite span { color: #563349; }
+.credit {
+  position: fixed;
+  bottom: 14px;
+  right: 20px;
+  color: #e1cbdf;
+  text-decoration: none;
+  font: 10px Consolas, monospace;
+  letter-spacing: .055em;
+}
+#finale { text-shadow: 0 2px 12px #050311; }
+@media(max-width:600px) {
+  #nebula { background-position: 63% center; }
+  #nebula::after { background: radial-gradient(ellipse at 28% 44%, #070518e6, #090719a1 43%, #0705154d 75%), linear-gradient(0deg,#02020f,#02020f00 56%); }
+  #arrival { margin-top: -14svh; }
+}

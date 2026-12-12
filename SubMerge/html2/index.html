@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>穿过光年</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#03030d}
+#nebula{position:fixed;inset:-9%;background:center 51%/cover url(carina.jpg);opacity:.65;filter:hue-rotate(16deg) saturate(.8);will-change:transform}
+#nebula::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 44%,#030312ef 4%,#070519a0 40%,#07041828 75%,#030310cc),linear-gradient(0deg,#03030ddd,transparent 49%)}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#dedication{position:fixed;bottom:8%;width:100%;text-align:center;color:#fff0f6;opacity:0;text-shadow:0 3px 28px #10031c;pointer-events:none}
+h1{font:400 clamp(25px,4vw,64px)/1.25 "Songti SC","SimSun",Georgia,serif;letter-spacing:.13em;margin:0}
+p{font:clamp(12px,1.3vw,18px)/1.7 "Microsoft YaHei",sans-serif;letter-spacing:.16em;color:#f7bbd9;margin:.8em 0 0}
+small{position:fixed;right:14px;bottom:9px;color:#d1bdd7;font:9px Consolas,monospace}
+</style>
+<div id="nebula" aria-hidden="true"></div>
+<canvas aria-hidden="true"></canvas>
+<section id="dedication"><h1>隔着整片星海，还是认出了你</h1><p>从今往后，想和你看同一片星空。</p></section>
+<small>NASA, ESA, CSA, STScI</small>
+<script src="film.js" defer></script>
+</html>
