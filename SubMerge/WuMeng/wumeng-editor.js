@@ -1,38 +1,31 @@
 'use strict';
 const byId = id => document.getElementById(id);
-const originalDocument = document.documentElement.outerHTML;
 const mediaData = JSON.parse(byId('media-data').textContent);
-const published = mediaData.published || new URLSearchParams(location.search).has("share");
 const layer = byId('ornaments');
 const viewer = byId('viewer');
 const preview = byId('preview');
 const files = byId('files');
 const status = byId('status');
 const add = byId('add');
-const publish = byId('export');
 const remove = byId('remove');
 const soundtrack = byId('soundtrack');
 const music = byId('music');
 const limit = 16;
 const maxBytes = 16 * 1024 * 1024;
-let entries = new URLSearchParams(location.search).has("share") ? [] : mediaData.items;
+let entries = mediaData.items;
 let viewIndex = 0;
 let busy = false;
-let database;
 let cards = [];
-let draftStored = false;
 
 function report(message) {
   status.textContent = message;
 }
 
 function updateControls() {
-  add.hidden = publish.hidden = remove.hidden = published;
-  shareButton.hidden = published || !location.protocol.startsWith("http");
-  shareButton.disabled = busy || entries.length === 0;
-  add.disabled = busy || entries.length >= limit;
-  publish.disabled = busy || entries.length === 0;
-  remove.disabled = busy;
+
+  add.disabled = busy || !revision || entries.length >= limit;
+
+  remove.disabled = busy || !revision;
 }
 
 music.onclick = () => {
@@ -49,34 +42,6 @@ for (const event of ['play', 'pause']) {
   });
 }
 soundtrack.play().catch(() => {});
-
-function openDatabase() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open('wumeng-christmas', 1);
-    request.onupgradeneeded = () => request.result.createObjectStore('draft');
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-function draftTransaction(mode, operation) {
-  return new Promise((resolve, reject) => {
-    const transaction = database.transaction('draft', mode);
-    const request = operation(transaction.objectStore('draft'));
-    transaction.oncomplete = () => resolve(request.result);
-    transaction.onabort = () => reject(transaction.error);
-  });
-}
-
-async function saveDraft(nextEntries) {
-  if (database) {
-    await draftTransaction('readwrite', store => store.put(nextEntries, location.pathname));
-    draftStored = true;
-  }
-  entries = nextEntries;
-  buildCards();
-  report(draftStored ? '已保存到本机。发给别人时请生成分享链接。' : '请导出分享页保存本次编辑。');
-}
 
 function readMedia(file) {
   return new Promise((resolve, reject) => {
@@ -108,9 +73,9 @@ files.onchange = async () => {
   busy = true;
   updateControls();
   try {
-    await saveDraft([...entries, ...await Promise.all(incoming.map(readMedia))]);
-  } catch {
-    report('保存失败，请检查浏览器剩余存储空间。');
+    await saveGallery([...entries, ...await Promise.all(incoming.map(readMedia))]);
+  } catch (error) {
+    report(error.message);
   } finally {
     busy = false;
     updateControls();
@@ -126,7 +91,7 @@ function buildCards() {
     button.onclick = () => openViewer(index);
     if (item.kind === 'image' || item.poster) {
       const image = new Image();
-      image.src = item.poster || item.src;
+      image.src = mediaUrl(item.poster || item.src);
       image.alt = '';
       button.append(image);
     }
@@ -163,7 +128,7 @@ function openViewer(index) {
   viewIndex = (index + entries.length) % entries.length;
   const item = entries[viewIndex];
   const media = document.createElement(item.kind === 'video' ? 'video' : 'img');
-  media.src = item.src;
+  media.src = mediaUrl(item.src);
   if (item.kind === 'video') {
     media.controls = true;
     media.autoplay = true;
@@ -186,101 +151,123 @@ remove.onclick = async () => {
   busy = true;
   updateControls();
   try {
-    await saveDraft(entries.filter((_, index) => index !== viewIndex));
+    await saveGallery(entries.filter((_, index) => index !== viewIndex));
     viewer.close();
-  } catch {
-    report('删除未保存，请重试。');
+  } catch (error) {
+    report(error.message);
   } finally {
     busy = false;
     updateControls();
   }
 };
 
-publish.onclick = () => {
-  const exported = new DOMParser().parseFromString(originalDocument, 'text/html');
-  exported.getElementById('media-data').textContent =
-    JSON.stringify({published:true, items:entries}).replace(/</g, '\\u003c');
-  const file = new Blob(['<!doctype html>\n', exported.documentElement.outerHTML], {type:'text/html;charset=utf-8'});
-  const url = URL.createObjectURL(file);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'WuMeng-share.html';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
-  report('已导出。把分享页上传到 WuMeng 目录，再发送页面网址。');
-};
+const repo = 'WinkJie/WinkJie.github.io';
+const branch = 'master';
+const folder = 'SubMerge/WuMeng/pic/live';
+const manifestPath = folder + '/manifest.json';
+const extensions = {jpeg:'jpg', png:'png', gif:'gif', webp:'webp', mp4:'mp4', webm:'webm'};
+const managedPath = /^\.\/pic\/live\/[a-f0-9]{32}\.(jpg|png|gif|webp|mp4|webm)$/;
+let revision;
+let token;
 
-const shareButton = byId('share-online');
-const shareLink = byId('share-link');
-const shareId = new URLSearchParams(location.search).get('share');
-const shareApi = new URL('/api/wumeng-share', location.href);
+async function github(path, method = 'GET', body, allowMissing = false) {
+  const headers = {Accept:'application/vnd.github+json'};
+  if (token && busy) headers.Authorization = 'Bearer ' + token;
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const response = await fetch('https://api.github.com/repos/' + repo + path, {
+    method, headers, cache:'no-store',
+    body:body === undefined ? undefined : JSON.stringify(body)
+  });
+  if (allowMissing && response.status === 404) return null;
+  const result = await response.json();
+  if (!response.ok) throw new Error('GitHub ' + response.status + ' · ' + (result.message || '请求失败'));
+  return result;
+}
 
-shareButton.onclick = async () => {
-  const key = window.prompt('请输入 EdgeOne 发布口令');
-  if (!key) return;
-  busy = true;
-  updateControls();
-  shareLink.hidden = true;
-  report('正在上传照片和视频…');
+async function readGallery(commit) {
+  const manifest = await github('/contents/' + manifestPath + '?ref=' + commit, 'GET', undefined, true);
+  if (!manifest) return mediaData.items;
+  const json = new TextDecoder().decode(Uint8Array.from(atob(manifest.content), c => c.charCodeAt(0)));
+  const {items} = JSON.parse(json);
+  if (!Array.isArray(items)) throw new Error('在线挂饰列表格式有误。');
+  return items;
+}
+
+async function loadHead() {
+  const head = await github('/git/ref/heads/' + branch);
+  return head.object.sha;
+}
+
+async function saveGallery(nextEntries) {
+  if (!revision) throw new Error('请刷新页面，先读取网站上的最新挂饰。');
+  if (!token) token = window.prompt('请输入此 GitHub 仓库的令牌，需要 Contents 读写权限')?.trim();
+  if (!token) throw new Error('已取消保存。');
+  report('正在保存到 GitHub…');
   try {
-    const response = await fetch(shareApi, {
-      method: 'POST',
-      headers: {'Content-Type':'application/json', 'X-Publish-Key':key},
-      body: JSON.stringify({items:entries})
+    const parent = await loadHead();
+    const current = await readGallery(parent);
+    if (JSON.stringify(current) !== JSON.stringify(entries)) {
+      entries = current;
+      revision = parent;
+      buildCards();
+      viewer.close();
+      throw new Error('网页内容刚有更新，已载入最新版，请重新操作。');
+    }
+    const changes = [];
+    const items = [];
+    for (const item of nextEntries) {
+      if (!item.src.startsWith('data:')) {
+        items.push(item);
+        continue;
+      }
+      const match = /^data:(?:image|video)\/([a-z0-9]+);base64,([A-Za-z0-9+/]+={0,2})$/i.exec(item.src);
+      if (!match || !extensions[match[1]]) throw new Error('媒体格式无法上传。');
+      const filename = crypto.randomUUID().replace(/-/g, '') + '.' + extensions[match[1]];
+      const blob = await github('/git/blobs', 'POST', {encoding:'base64', content:match[2]});
+      changes.push({path:folder + '/' + filename, mode:'100644', type:'blob', sha:blob.sha});
+      items.push({name:item.name, kind:item.kind, src:'./pic/live/' + filename});
+    }
+    const retained = new Set(items.map(item => item.src));
+    for (const item of current) {
+      if (managedPath.test(item.src) && !retained.has(item.src)) {
+        changes.push({path:folder + '/' + item.src.split('/').pop(), mode:'100644', type:'blob', sha:null});
+      }
+    }
+    changes.push({path:manifestPath, mode:'100644', type:'blob', content:JSON.stringify({items})});
+    const base = await github('/git/commits/' + parent);
+    const tree = await github('/git/trees', 'POST', {base_tree:base.tree.sha, tree:changes});
+    const commit = await github('/git/commits', 'POST', {
+      message:'Update WuMeng Christmas tree', tree:tree.sha, parents:[parent]
     });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok || !result.id) {
-      throw new Error(result.message || '分享接口不可用，请检查 EdgeOne 部署。');
-    }
-    const link = new URL(location.href);
-    link.searchParams.set('share', result.id);
-    link.hash = '';
-    shareLink.value = link.href;
-    shareLink.hidden = false;
-    shareLink.select();
-    const copied = await navigator.clipboard?.writeText(link.href).then(() => true, () => false);
-    report(copied ? '链接已复制。朋友打开后就能看到这次发布的内容。' : '请复制下方的链接发给朋友。');
+    await github('/git/refs/heads/' + branch, 'PATCH', {sha:commit.sha, force:false});
+    entries = items;
+    revision = commit.sha;
+    buildCards();
+    report('已保存。访客刷新当前网址即可看到更新。');
   } catch (error) {
-    report(error.message);
-  } finally {
-    busy = false;
-    updateControls();
+    if (/^GitHub (401|403)/.test(error.message)) token = undefined;
+    throw error;
   }
-};
+}
 
-async function loadSharedTree() {
-  shareApi.searchParams.set('id', shareId);
-  try {
-    const response = await fetch(shareApi);
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok || !Array.isArray(result.items)) {
-      throw new Error(result.message || '分享内容读取失败。');
-    }
-    entries = result.items;
-  } catch (error) {
-    report(error.message);
-  }
-  buildCards();
+function mediaUrl(source) {
+  if (!revision || !managedPath.test(source)) return source;
+  return 'https://raw.githubusercontent.com/' + repo + '/' + revision + '/' + folder + '/' + source.split('/').pop();
 }
 
 async function initialize() {
-  if (shareId !== null) { updateControls(); return loadSharedTree(); }
-  if (!published) {
-    busy = true;
-    updateControls();
-    try {
-      database = await openDatabase();
-      const saved = await draftTransaction('readonly', store => store.get(location.pathname));
-      if (Array.isArray(saved)) {
-        entries = saved;
-        draftStored = true;
-      }
-    } catch {
-      report('本机存储不可用。请用导出分享页保存编辑。');
-    } finally {
-      busy = false;
-    }
-  }
   buildCards();
+  busy = true;
+  updateControls();
+  try {
+    const head = await loadHead();
+    entries = await readGallery(head);
+    revision = head;
+  } catch (error) {
+    report('无法读取线上挂饰。' + error.message);
+  } finally {
+    busy = false;
+    buildCards();
+  }
 }
 initialize();
