@@ -22,6 +22,7 @@ function report(message) {
 }
 
 function updateControls() {
+  add.hidden = remove.hidden = !editorKey;
 
   add.disabled = busy || !revision || entries.length >= limit;
 
@@ -165,14 +166,12 @@ const repo = 'WinkJie/WinkJie.github.io';
 const branch = 'master';
 const folder = 'SubMerge/WuMeng/pic/live';
 const manifestPath = folder + '/manifest.json';
-const extensions = {jpeg:'jpg', png:'png', gif:'gif', webp:'webp', mp4:'mp4', webm:'webm'};
 const managedPath = /^\.\/pic\/live\/[a-f0-9]{32}\.(jpg|png|gif|webp|mp4|webm)$/;
 let revision;
-let token;
+const editorKey = new URLSearchParams(location.hash.slice(1)).get("edit");
 
 async function github(path, method = 'GET', body, allowMissing = false) {
   const headers = {Accept:'application/vnd.github+json'};
-  if (token && busy) headers.Authorization = 'Bearer ' + token;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const response = await fetch('https://api.github.com/repos/' + repo + path, {
     method, headers, cache:'no-store',
@@ -199,56 +198,21 @@ async function loadHead() {
 }
 
 async function saveGallery(nextEntries) {
-  if (!revision) throw new Error('请刷新页面，先读取网站上的最新挂饰。');
-  if (!token) token = window.prompt('请输入此 GitHub 仓库的令牌，需要 Contents 读写权限')?.trim();
-  if (!token) throw new Error('已取消保存。');
+  if (!revision || !editorKey) throw new Error('请从编辑专用网址打开页面。');
   report('正在保存到 GitHub…');
-  try {
-    const parent = await loadHead();
-    const current = await readGallery(parent);
-    if (JSON.stringify(current) !== JSON.stringify(entries)) {
-      entries = current;
-      revision = parent;
-      buildCards();
-      viewer.close();
-      throw new Error('网页内容刚有更新，已载入最新版，请重新操作。');
-    }
-    const changes = [];
-    const items = [];
-    for (const item of nextEntries) {
-      if (!item.src.startsWith('data:')) {
-        items.push(item);
-        continue;
-      }
-      const match = /^data:(?:image|video)\/([a-z0-9]+);base64,([A-Za-z0-9+/]+={0,2})$/i.exec(item.src);
-      if (!match || !extensions[match[1]]) throw new Error('媒体格式无法上传。');
-      const filename = crypto.randomUUID().replace(/-/g, '') + '.' + extensions[match[1]];
-      const blob = await github('/git/blobs', 'POST', {encoding:'base64', content:match[2]});
-      changes.push({path:folder + '/' + filename, mode:'100644', type:'blob', sha:blob.sha});
-      items.push({name:item.name, kind:item.kind, src:'./pic/live/' + filename});
-    }
-    const retained = new Set(items.map(item => item.src));
-    for (const item of current) {
-      if (managedPath.test(item.src) && !retained.has(item.src)) {
-        changes.push({path:folder + '/' + item.src.split('/').pop(), mode:'100644', type:'blob', sha:null});
-      }
-    }
-    changes.push({path:manifestPath, mode:'100644', type:'blob', content:JSON.stringify({items})});
-    const base = await github('/git/commits/' + parent);
-    const tree = await github('/git/trees', 'POST', {base_tree:base.tree.sha, tree:changes});
-    const commit = await github('/git/commits', 'POST', {
-      message:'Update WuMeng Christmas tree', tree:tree.sha, parents:[parent]
-    });
-    await github('/git/refs/heads/' + branch, 'PATCH', {sha:commit.sha, force:false});
-    entries = items;
-    revision = commit.sha;
-    buildCards();
-    report('已保存。访客刷新当前网址即可看到更新。');
-  } catch (error) {
-    if (/^GitHub (401|403)/.test(error.message)) token = undefined;
-    throw error;
-  }
+  const response = await fetch('/api/wumeng-gallery', {
+    method:'POST',
+    headers:{'Content-Type':'application/json','X-Editor-Key':editorKey},
+    body:JSON.stringify({items:nextEntries,revision})
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.message || '保存接口不可用，请检查 EdgeOne 部署。');
+  entries = result.items;
+  revision = result.revision;
+  buildCards();
+  report('已保存。访客刷新当前网址即可看到更新。');
 }
+
 
 function mediaUrl(source) {
   if (!revision || !managedPath.test(source)) return source;
