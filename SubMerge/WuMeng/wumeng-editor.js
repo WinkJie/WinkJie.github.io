@@ -22,7 +22,6 @@ function report(message) {
 }
 
 function updateControls() {
-  add.hidden = remove.hidden = !editorKey;
 
   add.disabled = busy || !revision || entries.length >= limit;
 
@@ -168,7 +167,6 @@ const folder = 'SubMerge/WuMeng/pic/live';
 const manifestPath = folder + '/manifest.json';
 const managedPath = /^\.\/pic\/live\/[a-f0-9]{32}\.(jpg|png|gif|webp|mp4|webm)$/;
 let revision;
-const editorKey = new URLSearchParams(location.hash.slice(1)).get("edit");
 
 async function github(path, method = 'GET', body, allowMissing = false) {
   const headers = {Accept:'application/vnd.github+json'};
@@ -198,11 +196,11 @@ async function loadHead() {
 }
 
 async function saveGallery(nextEntries) {
-  if (!revision || !editorKey) throw new Error('请从编辑专用网址打开页面。');
+  if (!revision) throw new Error('请刷新页面后重试。');
   report('正在保存到 GitHub…');
   const response = await fetch('/api/wumeng-gallery', {
     method:'POST',
-    headers:{'Content-Type':'application/json','X-Editor-Key':editorKey},
+    headers:{'Content-Type':'application/json'},
     body:JSON.stringify({items:nextEntries,revision})
   });
   const result = await response.json().catch(() => ({}));
