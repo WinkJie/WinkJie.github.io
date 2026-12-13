@@ -2,7 +2,7 @@
 const byId = id => document.getElementById(id);
 const originalDocument = document.documentElement.outerHTML;
 const mediaData = JSON.parse(byId('media-data').textContent);
-const published = mediaData.published;
+const published = mediaData.published || new URLSearchParams(location.search).has("share");
 const layer = byId('ornaments');
 const viewer = byId('viewer');
 const preview = byId('preview');
@@ -15,7 +15,7 @@ const soundtrack = byId('soundtrack');
 const music = byId('music');
 const limit = 16;
 const maxBytes = 16 * 1024 * 1024;
-let entries = mediaData.items;
+let entries = new URLSearchParams(location.search).has("share") ? [] : mediaData.items;
 let viewIndex = 0;
 let busy = false;
 let database;
@@ -28,6 +28,8 @@ function report(message) {
 
 function updateControls() {
   add.hidden = publish.hidden = remove.hidden = published;
+  shareButton.hidden = published || !location.protocol.startsWith("http");
+  shareButton.disabled = busy || entries.length === 0;
   add.disabled = busy || entries.length >= limit;
   publish.disabled = busy || entries.length === 0;
   remove.disabled = busy;
@@ -73,7 +75,7 @@ async function saveDraft(nextEntries) {
   }
   entries = nextEntries;
   buildCards();
-  report(draftStored ? '已保存到本机。发给别人前请导出分享页。' : '请导出分享页保存本次编辑。');
+  report(draftStored ? '已保存到本机。发给别人时请生成分享链接。' : '请导出分享页保存本次编辑。');
 }
 
 function readMedia(file) {
@@ -208,7 +210,61 @@ publish.onclick = () => {
   report('已导出。把分享页上传到 WuMeng 目录，再发送页面网址。');
 };
 
+const shareButton = byId('share-online');
+const shareLink = byId('share-link');
+const shareId = new URLSearchParams(location.search).get('share');
+const shareApi = new URL('/api/wumeng-share', location.href);
+
+shareButton.onclick = async () => {
+  const key = window.prompt('请输入 EdgeOne 发布口令');
+  if (!key) return;
+  busy = true;
+  updateControls();
+  shareLink.hidden = true;
+  report('正在上传照片和视频…');
+  try {
+    const response = await fetch(shareApi, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json', 'X-Publish-Key':key},
+      body: JSON.stringify({items:entries})
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.id) {
+      throw new Error(result.message || '分享接口不可用，请检查 EdgeOne 部署。');
+    }
+    const link = new URL(location.href);
+    link.searchParams.set('share', result.id);
+    link.hash = '';
+    shareLink.value = link.href;
+    shareLink.hidden = false;
+    shareLink.select();
+    const copied = await navigator.clipboard?.writeText(link.href).then(() => true, () => false);
+    report(copied ? '链接已复制。朋友打开后就能看到这次发布的内容。' : '请复制下方的链接发给朋友。');
+  } catch (error) {
+    report(error.message);
+  } finally {
+    busy = false;
+    updateControls();
+  }
+};
+
+async function loadSharedTree() {
+  shareApi.searchParams.set('id', shareId);
+  try {
+    const response = await fetch(shareApi);
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !Array.isArray(result.items)) {
+      throw new Error(result.message || '分享内容读取失败。');
+    }
+    entries = result.items;
+  } catch (error) {
+    report(error.message);
+  }
+  buildCards();
+}
+
 async function initialize() {
+  if (shareId !== null) { updateControls(); return loadSharedTree(); }
   if (!published) {
     busy = true;
     updateControls();
