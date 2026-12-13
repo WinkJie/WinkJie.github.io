@@ -14,9 +14,11 @@ export default async function onRequest({request, env}) {
   if (!env?.WUMENG_GITHUB_TOKEN) return reply({message:'服务端尚未配置保存功能。'},503);
   if (Number(request.headers.get('Content-Length')) > 23*1024*1024) return reply({message:'媒体过大。'},413);
 
+  let githubStep = '';
   async function github(route, method='GET', data) {
+    githubStep = method + ' ' + route.split('?')[0];
     const response = await fetch('https://api.github.com/repos/' + repo + route, {
-      method, headers:{Authorization:'Bearer '+env.WUMENG_GITHUB_TOKEN,Accept:'application/vnd.github+json','Content-Type':'application/json'},
+      method, headers:{Authorization:'Bearer '+env.WUMENG_GITHUB_TOKEN,Accept:'application/vnd.github+json','Content-Type':'application/json','User-Agent':'WuMeng-EdgeOne','X-GitHub-Api-Version':'2022-11-28'},
       body:data === undefined ? undefined : JSON.stringify(data)
     });
     if (!response.ok) throw new Error(String(response.status));
@@ -79,6 +81,11 @@ export default async function onRequest({request, env}) {
     return reply({items,revision:commit.sha});
   } catch(error) {
     if (['409','422'].includes(error.message)) return reply({message:'提交冲突，请刷新后重试。'},409);
-    return reply({message:'GitHub 保存失败，请检查服务端配置后重试。'},502);
+    const status = /^\d{3}$/.test(error.message) ? error.message : '';
+    const detail = status ? 'HTTP ' + status + ' · ' + githubStep : '请求或响应处理异常 · ' + githubStep;
+    const hint = status === '401' ? '检查令牌是否有效。'
+      : status === '403' || status === '404' ? '检查令牌是否授权 WinkJie.github.io 仓库的 Contents 读写权限，以及 master 分支规则。'
+      : '';
+    return reply({message:'GitHub 保存失败（'+detail+'）。'+hint},502);
   }
 }
