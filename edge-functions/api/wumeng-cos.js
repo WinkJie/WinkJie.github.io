@@ -1,5 +1,6 @@
 const encoder = new TextEncoder();
 const manifestKey = 'wumeng/manifest.json';
+const initialManifest = {"items":[{"src":"./pic/1239594.jpg","name":"1239594.jpg","kind":"image"},{"src":"./pic/298322939f85428780f50a38a4f4023c.jpg","name":"298322939f85428780f50a38a4f4023c.jpg","kind":"image"},{"poster":"./pic/298322939f85428780f50a38a4f4023c_thumb.jpg","src":"./pic/298322939f85428780f50a38a4f4023c.mp4","name":"298322939f85428780f50a38a4f4023c.mp4","kind":"video"},{"src":"./pic/730d8f0ea33f6fd153b7b7a8c642793f.jpg","name":"730d8f0ea33f6fd153b7b7a8c642793f.jpg","kind":"image"},{"poster":"./pic/730d8f0ea33f6fd153b7b7a8c642793f_thumb.jpg","src":"./pic/730d8f0ea33f6fd153b7b7a8c642793f.mp4","name":"730d8f0ea33f6fd153b7b7a8c642793f.mp4","kind":"video"},{"src":"./pic/7acabbc938a973d1cc06370d0296c94f.jpg","name":"7acabbc938a973d1cc06370d0296c94f.jpg","kind":"image"},{"poster":"./pic/7acabbc938a973d1cc06370d0296c94f_thumb.jpg","src":"./pic/7acabbc938a973d1cc06370d0296c94f.mp4","name":"7acabbc938a973d1cc06370d0296c94f.mp4","kind":"video"},{"src":"./pic/7b3c89e4c95a8722f52241814d4aa48b.jpg","name":"7b3c89e4c95a8722f52241814d4aa48b.jpg","kind":"image"},{"poster":"./pic/7b3c89e4c95a8722f52241814d4aa48b_thumb.jpg","src":"./pic/7b3c89e4c95a8722f52241814d4aa48b.mp4","name":"7b3c89e4c95a8722f52241814d4aa48b.mp4","kind":"video"},{"src":"./pic/964b310fd28c62008ee8e224cb0e0af9_thumb.jpg","name":"964b310fd28c62008ee8e224cb0e0af9_thumb.jpg","kind":"image"},{"src":"./pic/f5cb38739d426fa64e821eaa0bd43cf8_thumb.jpg","name":"f5cb38739d426fa64e821eaa0bd43cf8_thumb.jpg","kind":"image"}],"revision":"initial"};
 const mediaKey = /^wumeng\/media\/[a-f0-9-]{36}\.(jpg|png|gif|webp|mp4|webm)$/;
 const formats = {jpeg:'jpg',png:'png',gif:'gif',webp:'webp',mp4:'mp4',webm:'webm'};
 const maxUpload = 23 * 1024 * 1024;
@@ -31,10 +32,24 @@ async function cosRequest(env, method, key, {body, headers = {}} = {}) {
   });
 }
 
+function decodeBase64(value) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  const padding = value.endsWith('==') ? 2 : value.endsWith('=') ? 1 : 0;
+  const bytes = new Uint8Array((value.length / 4) * 3 - padding);
+  for (let i = 0, j = 0; i < value.length; i += 4) {
+    const group = (alphabet.indexOf(value[i]) << 18) | (alphabet.indexOf(value[i + 1]) << 12) |
+      (Math.max(0, alphabet.indexOf(value[i + 2])) << 6) | Math.max(0, alphabet.indexOf(value[i + 3]));
+    bytes[j++] = group >> 16;
+    if (j < bytes.length) bytes[j++] = group >> 8;
+    if (j < bytes.length) bytes[j++] = group;
+  }
+  return bytes;
+}
+
 function validateMedia(item) {
   if (typeof item?.name !== 'string' || item.name.length > 256 || typeof item.src !== 'string') return null;
   const match = /^data:(image|video)\/([a-z0-9]+);base64,([A-Za-z0-9+/]+={0,2})$/.exec(item.src);
-  if (!match || !formats[match[2]] || (match[1] === 'video') !== ['mp4','webm'].includes(match[2])) return null;
+  if (!match || match[3].length % 4 !== 0 || !formats[match[2]] || (match[1] === 'video') !== ['mp4','webm'].includes(match[2])) return null;
   return {kind:match[1], extension:formats[match[2]], type:match[1]+'/'+match[2], data:match[3]};
 }
 
@@ -60,8 +75,8 @@ export default async function onRequest({request, env}) {
     }
     if (!['GET','POST'].includes(request.method)) return json({message:'请求方式不支持。'},405);
     const stored = await cosRequest(env, 'GET', manifestKey);
-    if (!stored.ok) return json({message:'COS 清单读取失败（HTTP '+stored.status+'）。'},502);
-    const manifest = await stored.json();
+    if (!stored.ok && stored.status !== 404) return json({message:'COS 清单读取失败（HTTP '+stored.status+'）。'},502);
+    const manifest = stored.status === 404 ? initialManifest : await stored.json();
     if (request.method === 'GET') return json(manifest);
     if (Number(request.headers.get('Content-Length')) > maxUpload) return json({message:'上传内容过大。'},413);
     const body = await request.text();
@@ -83,18 +98,18 @@ export default async function onRequest({request, env}) {
     }
     stage = '上传 COS 文件';
     for (const {objectKey,media} of uploads) {
-      const bytes = Uint8Array.from(atob(media.data), c => c.charCodeAt(0));
+      const bytes = decodeBase64(media.data);
       const response = await cosRequest(env, 'PUT', objectKey, {body:bytes,headers:{'Content-Type':media.type}});
       if (!response.ok) return json({message:'COS 上传失败（HTTP '+response.status+'）。'},502);
     }
     stage = '保存 COS 清单';
     const next = {items, revision:crypto.randomUUID()};
     const etag = stored.headers.get('ETag');
-    if (!etag) return json({message:'COS 未返回清单版本。'},502);
+    if (stored.ok && !etag) return json({message:'COS 未返回清单版本。'},502);
     const result = await cosRequest(env, 'PUT', manifestKey, {
-      body:JSON.stringify(next), headers:{'Content-Type':'application/json','If-Match':etag}
+      body:JSON.stringify(next), headers:{'Content-Type':'application/json',...(etag ? {'If-Match':etag} : {'x-cos-forbid-overwrite':'true'})}
     });
-    if (result.status === 412) return json({message:'相册已更新，请刷新后重试。'},409);
+    if (result.status === 412 || result.status === 409) return json({message:'相册已更新，请刷新后重试。'},409);
     if (!result.ok) return json({message:'COS 清单保存失败（HTTP '+result.status+'）。'},502);
     const retained = new Set(items.map(item => item.src));
     for (const item of manifest.items) {
