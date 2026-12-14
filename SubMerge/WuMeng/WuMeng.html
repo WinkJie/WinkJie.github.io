@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#071917">
-<title>把圣诞夜寄给你</title>
+<title>吴萌萌萌萌萌❤️专属</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23071917'/%3E%3Cpath d='M24 9 13 25h5L9 36h30l-9-11h5Z' fill='%237de5be'/%3E%3Ccircle cx='24' cy='10' r='3' fill='%23ffe09e'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
@@ -14,8 +14,11 @@ body{margin:0}
 #ornaments{pointer-events:none}
 header{position:fixed;top:max(3vh,16px);left:5%;right:5%;text-align:center}
 h1{font:400 clamp(27px,4vw,55px)/1.15 "Songti SC",SimSun,serif;letter-spacing:.07em;margin:0;text-shadow:0 0 25px #e4c59760}
+.subtitle{margin:.6em 0 0;color:#f3e2c7c9;font:400 clamp(12px,1.5vw,17px)/1.6 "Songti SC",SimSun,serif;letter-spacing:.14em}
 footer{position:fixed;bottom:max(2vh,12px);left:0;right:0;padding:0 14px;text-align:center}
 footer p{margin:.5em 0;color:#e7d8be;font-size:13px}
+footer p#note{font-size:14px;line-height:1.8}
+footer p#note small{color:#e7d8be9e;font-size:12px}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 button{border:1px solid #b1d8c65c;border-radius:999px;background:#0c2524ed;color:inherit;padding:8px 14px;font:inherit;cursor:pointer}
 button:hover,button:focus-visible{border-color:#ffe2ad;outline-offset:3px}
@@ -36,10 +39,13 @@ dialog::backdrop{background:#02070acc}
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
-<header><h1>把圣诞夜寄给你</h1></header>
+<header>
+  <h1>把圣诞夜寄给你</h1>
+  <p class="subtitle">这一树的光，都是关于你的片段</p>
+</header>
 <div id="ornaments" aria-label="树上的照片与视频"></div> 
 <footer>
-  <p id="note">想陪你过每一个圣诞。</p>
+  <p id="note">想陪你过每一个圣诞，也想陪你过往后每一个寻常日子。<br><small>照片会旧，雪会化，但挂在这棵树上的心意不会。</small></p>
   <div class="toolbar">
     <button id="add" type="button">＋ 添加照片或视频</button>
     <button id="music" type="button" aria-pressed="false">♫ 播放音乐</button>
