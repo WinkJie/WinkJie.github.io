@@ -211,7 +211,7 @@ async function saveGallery(nextEntries) {
   if (viewOnlyHost) throw new Error('请在 EdgeOne 页面保存挂饰。');
   if (!revision) throw new Error('请刷新页面后重试。');
   report('正在保存到 GitHub…');
-  const response = await fetch('/api/wumeng-gallery', {
+  const response = await fetch('/api/wumeng-cos', {
     method:'POST',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify({items:nextEntries,revision})
@@ -235,9 +235,18 @@ async function initialize() {
   busy = true;
   updateControls();
   try {
-    const head = await loadHead();
-    entries = await readGallery(head);
-    revision = head;
+    if (viewOnlyHost) {
+      const head = await loadHead();
+      entries = await readGallery(head);
+      revision = head;
+    } else {
+      const response = await fetch('/api/wumeng-cos', {cache:'no-store'});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || '相册接口不可用。');
+      if (!Array.isArray(data.items) || !data.revision) throw new Error('相册数据格式无效。');
+      entries = data.items;
+      revision = data.revision;
+    }
   } catch (error) {
     report('无法读取线上挂饰。' + error.message);
   } finally {
