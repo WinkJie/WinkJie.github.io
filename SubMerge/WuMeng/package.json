@@ -1,0 +1,10 @@
+{
+  "name": "christmas-tree-album",
+  "version": "1.0.0",
+  "private": true,
+  "description": "圣诞树相册 - 可在树上添加/删除照片与视频的公网贺卡",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "delizzz-web-collection",
+  "version": "1.0.0",
+  "description": "全站门户服务器：托管项目下所有 HTML，并提供圣诞树相册增删 API",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "localtunnel": "^2.0.2"
+  }
+}
