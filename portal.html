@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>°DeliZzz° 的网页全集</title>
+<style>
+  :root{
+    --bg:#0c1020; --panel:#151b32; --panel2:#1d2440; --line:#2b3358;
+    --txt:#e8ecff; --sub:#9aa6d0; --acc:#7c8cff; --acc2:#ff7ab8;
+    --glow:rgba(124,140,255,.35);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 15% -10%,#1b2350 0%,transparent 60%),
+       radial-gradient(900px 500px at 100% 0%,#2a1740 0%,transparent 55%),var(--bg);
+       color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+       min-height:100vh}
+  .wrap{max-width:1120px;margin:0 auto;padding:56px 24px 80px}
+  header{text-align:center;margin-bottom:44px}
+  h1{font-size:clamp(28px,5vw,46px);margin:0 0 10px;
+     background:linear-gradient(90deg,#8fa0ff,#ff7ab8,#8fa0ff);
+     -webkit-background-clip:text;background-clip:text;color:transparent;
+     background-size:200% auto;animation:shine 6s linear infinite}
+  @keyframes shine{to{background-position:200% center}}
+  .sub{color:var(--sub);font-size:15px;line-height:1.7}
+  .count{display:inline-block;margin-top:14px;padding:6px 16px;border:1px solid var(--line);
+     border-radius:999px;background:var(--panel);font-size:13px;color:var(--acc)}
+  .toolbar{position:sticky;top:0;z-index:5;backdrop-filter:blur(12px);
+     background:linear-gradient(180deg,var(--bg) 70%,transparent);padding:14px 0 18px}
+  .search{width:100%;max-width:520px;display:block;margin:0 auto;padding:13px 20px;
+     border:1px solid var(--line);border-radius:14px;background:var(--panel);
+     color:var(--txt);font-size:15px;outline:none;transition:.2s}
+  .search:focus{border-color:var(--acc);box-shadow:0 0 0 4px var(--glow)}
+  .group{margin-top:34px}
+  .group h2{font-size:17px;margin:0 0 16px;padding-left:12px;border-left:3px solid var(--acc);
+     display:flex;align-items:center;gap:10px}
+  .group h2 span{font-size:12px;color:var(--sub);font-weight:400}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+  a.card{display:block;text-decoration:none;color:var(--txt);background:var(--panel);
+     border:1px solid var(--line);border-radius:14px;padding:16px 18px;transition:.2s;position:relative;overflow:hidden}
+  a.card:hover{transform:translateY(-4px);border-color:var(--acc);
+     box-shadow:0 10px 30px var(--glow);background:var(--panel2)}
+  a.card .name{font-size:15px;font-weight:600;margin-bottom:6px;word-break:break-all}
+  a.card .path{font-size:11.5px;color:var(--sub);word-break:break-all;line-height:1.5}
+  a.card.hot{background:linear-gradient(135deg,rgba(124,140,255,.16),rgba(255,122,184,.12));border-color:var(--acc2)}
+  a.card.hot::after{content:"★ 推荐";position:absolute;top:10px;right:12px;font-size:10px;color:var(--acc2)}
+  .empty{text-align:center;color:var(--sub);padding:40px}
+  footer{text-align:center;margin-top:60px;color:var(--sub);font-size:12px;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>°DeliZzz° 的网页全集</h1>
+    <div class="sub">点开就能看 · 全部托管在公网 · 不用登录 · 不用开机</div>
+    <div class="count" id="count">正在扫描页面…</div>
+  </header>
+
+  <div class="toolbar">
+    <input id="search" class="search" type="text" placeholder="🔍 搜索页面名称，例如 2048 / 圣诞 / 简历 / 表白…" autocomplete="off">
+  </div>
+
+  <div id="groups"></div>
+
+  <footer>
+    共 <b id="footcount">0</b> 个页面 · 圣诞树相册支持在网页上增删照片视频<br>
+    管理入口：设置 → 数据管理 → 应用
+  </footer>
+</div>
+
+<script>
+const HOT = {
+  'SubMerge/WuMeng/WuMeng.html': '圣诞树相册（可增删照片视频）',
+  'index.html': '原个人主页',
+  '2048Online/index.html': '2048 小游戏',
+  'Resume/index.html': '个人简历',
+  'WinkJiePersonalWeb/biaobai.html': '表白页'
+};
+const $groups = document.getElementById('groups');
+const $search = document.getElementById('search');
+const $count = document.getElementById('count');
+let all = [];
+
+function groupOf(p){
+  const first = p.includes('/') ? p.split('/')[0] : '(根目录)';
+  return first;
+}
+function labelOf(p){
+  if(HOT[p]) return HOT[p];
+  const parts = p.split('/');
+  const file = parts.pop().replace(/\.html?$/i,'');
+  return (file === 'index' && parts.length) ? parts[parts.length-1] : file;
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+function render(list){
+  $groups.innerHTML='';
+  if(!list.length){$groups.innerHTML='<div class="empty">没有匹配的页面</div>';return;}
+  const map=new Map();
+  list.forEach(p=>{
+    const g=groupOf(p);
+    if(!map.has(g)) map.set(g,[]);
+    map.get(g).push(p);
+  });
+  const hotKeys=Object.keys(HOT).filter(k=>list.includes(k));
+  if(hotKeys.length) map.set('⭐ 精选', hotKeys);
+
+  for(const [g,items] of map){
+    const sec=document.createElement('section');
+    sec.className='group';
+    const h=document.createElement('h2');
+    h.innerHTML=esc(g)+' <span>'+items.length+' 个</span>';
+    const grid=document.createElement('div');
+    grid.className='grid';
+    items.forEach(p=>{
+      const a=document.createElement('a');
+      a.className='card'+(HOT[p]?' hot':'');
+      a.href=encodeURI(p);
+      a.target='_blank';
+      a.rel='noopener';
+      const n=document.createElement('div');n.className='name';n.textContent=labelOf(p);
+      const path=document.createElement('div');path.className='path';path.textContent='./'+p;
+      a.append(n,path);
+      grid.append(a);
+    });
+    sec.append(h,grid);
+    $groups.append(sec);
+  }
+}
+
+$search.addEventListener('input',()=>{
+  const q=$search.value.trim().toLowerCase();
+  render(q?all.filter(p=>p.toLowerCase().includes(q)||labelOf(p).toLowerCase().includes(q)):all);
+});
+
+fetch('files.json').then(r=>r.json()).then(d=>{
+  all=d.files||[];
+  $count.textContent='共 '+all.length+' 个页面，点开即看';
+  document.getElementById('footcount').textContent=all.length;
+  render(all);
+}).catch(()=>{
+  $count.textContent='页面清单加载失败，请刷新重试';
+});
+</script>
+</body>
+</html>
