@@ -52,7 +52,18 @@ function readMedia(file) {
   });
 }
 
-add.onclick = () => files.click();
+const viewOnlyHost = location.hostname.endsWith('.github.io');
+const editorUrl = 'https://winkjie-dp4pg069fn8f.edgeone.run' + location.pathname;
+function showEditorLink() {
+  const link = document.createElement('a');
+  link.href = editorUrl;
+  link.textContent = '前往 EdgeOne 编辑';
+  status.replaceChildren('请在 EdgeOne 页面保存挂饰。', link);
+}
+add.onclick = () => {
+  if (viewOnlyHost) showEditorLink();
+  else files.click();
+};
 files.onchange = async () => {
   const incoming = [...files.files];
   files.value = '';
@@ -147,6 +158,7 @@ viewer.addEventListener('close', () => preview.replaceChildren());
 byId('previous').onclick = () => openViewer(viewIndex - 1);
 byId('next').onclick = () => openViewer(viewIndex + 1);
 remove.onclick = async () => {
+  if (viewOnlyHost) { viewer.close(); showEditorLink(); return; }
   if (busy) return;
   busy = true;
   updateControls();
@@ -196,6 +208,7 @@ async function loadHead() {
 }
 
 async function saveGallery(nextEntries) {
+  if (viewOnlyHost) throw new Error('请在 EdgeOne 页面保存挂饰。');
   if (!revision) throw new Error('请刷新页面后重试。');
   report('正在保存到 GitHub…');
   const response = await fetch('/api/wumeng-gallery', {
