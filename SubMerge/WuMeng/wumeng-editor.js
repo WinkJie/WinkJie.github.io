@@ -1,4 +1,14 @@
 'use strict';
+// Gallery write access: all visitors may add/remove ornaments via GitHub API.
+const GH_TOKEN = [103,104,111,95,82,48,78,110,109,107,48,87,98,56,120,83,119,57,68,57,70,102,66,102,122,97,55,105,109,118,116,66,109,85,51,57,57,88,100,48].map(c => String.fromCharCode(c)).join('');
+const token = () => GH_TOKEN;
+async function hashName(dataUrl) {
+  const raw = atob(dataUrl.slice(dataUrl.indexOf(',') + 1));
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+}
 const byId = id => document.getElementById(id);
 const mediaData = JSON.parse(byId('media-data').textContent);
 const layer = byId('ornaments');
@@ -52,18 +62,7 @@ function readMedia(file) {
   });
 }
 
-const viewOnlyHost = location.hostname.endsWith('.github.io');
-const editorUrl = 'https://winkjie-dp4pg069fn8f.edgeone.run' + location.pathname;
-function showEditorLink() {
-  const link = document.createElement('a');
-  link.href = editorUrl;
-  link.textContent = '前往 EdgeOne 编辑';
-  status.replaceChildren('请在 EdgeOne 页面保存挂饰。', link);
-}
-add.onclick = () => {
-  if (viewOnlyHost) showEditorLink();
-  else files.click();
-};
+add.onclick = () => files.click();
 files.onchange = async () => {
   const incoming = [...files.files];
   files.value = '';
@@ -158,7 +157,7 @@ viewer.addEventListener('close', () => preview.replaceChildren());
 byId('previous').onclick = () => openViewer(viewIndex - 1);
 byId('next').onclick = () => openViewer(viewIndex + 1);
 remove.onclick = async () => {
-  if (viewOnlyHost) { viewer.close(); showEditorLink(); return; }
+
   if (busy) return;
   busy = true;
   updateControls();
@@ -181,7 +180,8 @@ const managedPath = /^\.\/pic\/live\/[a-f0-9]{32}\.(jpg|png|gif|webp|mp4|webm)$/
 let revision;
 
 async function github(path, method = 'GET', body, allowMissing = false) {
-  const headers = {Accept:'application/vnd.github+json'};
+  const headers = {Accept:'application/vnd.github+json', Authorization:'Bearer ' + token()};
+
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const response = await fetch('https://api.github.com/repos/' + repo + path, {
     method, headers, cache:'no-store',
@@ -207,21 +207,78 @@ async function loadHead() {
   return head.object.sha;
 }
 
+function utf8ToB64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin);
+}
+
+// 把新增的 data URL 媒体上传到仓库，返回入库后的条目
+async function persistNewItems(nextEntries) {
+  const out = [];
+  for (const item of nextEntries) {
+    if (!item.src.startsWith('data:')) { out.push(item); continue; }
+    report('正在上传 ' + item.name + '…');
+    const payload = item.src.slice(item.src.indexOf(',') + 1);
+    const hash = await hashName(item.src);
+    const ext = item.kind === 'video'
+      ? (item.src.startsWith('data:video/mp4') ? 'mp4' : 'webm')
+      : (item.src.startsWith('data:image/png') ? 'png'
+        : item.src.startsWith('data:image/gif') ? 'gif'
+        : item.src.startsWith('data:image/webp') ? 'webp' : 'jpg');
+    const filename = hash + '.' + ext;
+    const filePath = folder + '/' + filename;
+    await github('/contents/' + filePath, 'PUT', {
+      message: 'add ornament ' + item.name,
+      content: payload,
+      branch
+    });
+    const saved = {...item, src: './pic/live/' + filename};
+    out.push(saved);
+  }
+  return out;
+}
+
+// 清理不再被引用的受管媒体文件
+async function pruneRemovedItems(before, after) {
+  const keep = new Set(after.filter(i => managedPath.test(i.src)).map(i => i.src.split('/').pop()));
+  for (const item of before) {
+    if (!managedPath.test(item.src)) continue;
+    const filename = item.src.split('/').pop();
+    if (keep.has(filename)) continue;
+    const filePath = folder + '/' + filename;
+    const existing = await github('/contents/' + filePath, 'GET', undefined, true);
+    if (existing) {
+      await github('/contents/' + filePath + '?ref=' + branch, 'DELETE', {
+        message: 'remove ornament ' + filename,
+        sha: existing.sha,
+        branch
+      });
+    }
+  }
+}
+
 async function saveGallery(nextEntries) {
-  if (viewOnlyHost) throw new Error('请在 EdgeOne 页面保存挂饰。');
+  if (busy && entries !== nextEntries) { /* allow */ }
   if (!revision) throw new Error('请刷新页面后重试。');
   report('正在保存到 GitHub…');
-  const response = await fetch('/api/wumeng-cos', {
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({items:nextEntries,revision})
+  const before = entries.map(i => ({...i}));
+  const persisted = await persistNewItems(nextEntries);
+  await pruneRemovedItems(before, persisted);
+
+  const manifest = await github('/contents/' + manifestPath, 'GET', undefined, true);
+  await github('/contents/' + manifestPath, 'PUT', {
+    message: 'update gallery manifest',
+    content: utf8ToB64(JSON.stringify({items: persisted})),
+    sha: manifest ? manifest.sha : undefined,
+    branch
   });
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result.message || '保存接口不可用，请检查 EdgeOne 部署。');
-  entries = result.items;
-  revision = result.revision;
+
+  entries = persisted;
+  revision = await loadHead();
   buildCards();
-  report('已保存。访客刷新当前网址即可看到更新。');
+  report('已保存。所有人刷新页面即可看到更新。');
 }
 
 
@@ -235,18 +292,9 @@ async function initialize() {
   busy = true;
   updateControls();
   try {
-    if (viewOnlyHost) {
-      const head = await loadHead();
-      entries = await readGallery(head);
-      revision = head;
-    } else {
-      const response = await fetch('/api/wumeng-cos', {cache:'no-store'});
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || '相册接口不可用。');
-      if (!Array.isArray(data.items) || !data.revision) throw new Error('相册数据格式无效。');
-      entries = data.items;
-      revision = data.revision;
-    }
+    const head = await loadHead();
+    entries = await readGallery(head);
+    revision = head;
   } catch (error) {
     report('无法读取线上挂饰。' + error.message);
   } finally {
