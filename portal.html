@@ -133,7 +133,7 @@ $search.addEventListener('input',()=>{
   render(q?all.filter(p=>p.toLowerCase().includes(q)||labelOf(p).toLowerCase().includes(q)):all);
 });
 
-fetch('/api/files').then(r=>r.json()).then(d=>{
+fetch('files.json').then(r=>r.json()).then(d=>{
   all=d.files||[];
   $count.textContent='共 '+all.length+' 个页面，点开即看';
   document.getElementById('footcount').textContent=all.length;
