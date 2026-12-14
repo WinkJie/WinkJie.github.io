@@ -15,14 +15,14 @@ export default async function onRequest({request, env}) {
   if (Number(request.headers.get('Content-Length')) > 23*1024*1024) return reply({message:'媒体过大。'},413);
 
   let githubStep = '';
-  async function github(route, method='GET', data, raw=false) {
+  async function github(route, method='GET', data) {
     githubStep = method + ' ' + route.split('?')[0];
     const response = await fetch('https://api.github.com/repos/' + repo + route, {
-      method, headers:{Authorization:'Bearer '+env.WUMENG_GITHUB_TOKEN,Accept:raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json','Content-Type':'application/json','User-Agent':'WuMeng-EdgeOne','X-GitHub-Api-Version':'2022-11-28'},
+      method, headers:{Authorization:'Bearer '+env.WUMENG_GITHUB_TOKEN,Accept:'application/vnd.github+json','Content-Type':'application/json','User-Agent':'WuMeng-EdgeOne','X-GitHub-Api-Version':'2022-11-28'},
       body:data === undefined ? undefined : JSON.stringify(data)
     });
     if (!response.ok) throw new Error(String(response.status));
-    return raw ? response.text() : response.json();
+    return response.json();
   }
 
   try {
@@ -36,7 +36,10 @@ export default async function onRequest({request, env}) {
     const head = (await github('/git/ref/heads/'+branch)).object.sha;
     if (head !== input.revision) return reply({message:'仓库刚有更新，请刷新后重试。'},409);
 
-    const manifest = JSON.parse(await github('/contents/'+path+'?ref='+head, 'GET', undefined, true));
+    githubStep = 'GET manifest.json (raw.githubusercontent.com)';
+    const manifestResponse = await fetch('https://raw.githubusercontent.com/'+repo+'/'+head+'/'+path);
+    if (!manifestResponse.ok) throw new Error(String(manifestResponse.status));
+    const manifest = await manifestResponse.json();
     const allowed = new Map(manifest.items.map(item => [item.src,item]));
 
     const changes = [];
@@ -72,7 +75,7 @@ export default async function onRequest({request, env}) {
   } catch(error) {
     if (['409','422'].includes(error.message)) return reply({message:'提交冲突，请刷新后重试。'},409);
     const status = /^\d{3}$/.test(error.message) ? error.message : '';
-    const detail = status ? 'HTTP ' + status + ' · ' + githubStep : '请求或响应处理异常 · ' + githubStep;
+    const detail = status ? 'HTTP ' + status + ' · ' + githubStep : '请求或响应处理异常 · ' + githubStep + ' · ' + (error.name || 'Error');
     const hint = status === '401' ? '检查令牌是否有效。'
       : status === '403' || status === '404' ? '检查令牌是否授权 WinkJie.github.io 仓库的 Contents 读写权限，以及 master 分支规则。'
       : '';
