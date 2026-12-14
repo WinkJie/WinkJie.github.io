@@ -15,14 +15,14 @@ export default async function onRequest({request, env}) {
   if (Number(request.headers.get('Content-Length')) > 23*1024*1024) return reply({message:'媒体过大。'},413);
 
   let githubStep = '';
-  async function github(route, method='GET', data) {
+  async function github(route, method='GET', data, raw=false) {
     githubStep = method + ' ' + route.split('?')[0];
     const response = await fetch('https://api.github.com/repos/' + repo + route, {
-      method, headers:{Authorization:'Bearer '+env.WUMENG_GITHUB_TOKEN,Accept:'application/vnd.github+json','Content-Type':'application/json','User-Agent':'WuMeng-EdgeOne','X-GitHub-Api-Version':'2022-11-28'},
+      method, headers:{Authorization:'Bearer '+env.WUMENG_GITHUB_TOKEN,Accept:raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json','Content-Type':'application/json','User-Agent':'WuMeng-EdgeOne','X-GitHub-Api-Version':'2022-11-28'},
       body:data === undefined ? undefined : JSON.stringify(data)
     });
     if (!response.ok) throw new Error(String(response.status));
-    return response.json();
+    return raw ? response.text() : response.json();
   }
 
   try {
@@ -36,19 +36,8 @@ export default async function onRequest({request, env}) {
     const head = (await github('/git/ref/heads/'+branch)).object.sha;
     if (head !== input.revision) return reply({message:'仓库刚有更新，请刷新后重试。'},409);
 
-    const allowed = new Map();
-    try {
-      const manifest = await github('/contents/'+path+'?ref='+head);
-      const decoded = new TextDecoder().decode(Uint8Array.from(atob(manifest.content), c=>c.charCodeAt(0)));
-      for (const item of JSON.parse(decoded).items) allowed.set(item.src,item);
-    } catch (error) {
-      if (error.message !== '404') throw error;
-      const defaults = await github('/contents/SubMerge/WuMeng/WuMeng.html?ref='+head);
-      const html = new TextDecoder().decode(Uint8Array.from(atob(defaults.content), c=>c.charCodeAt(0)));
-      const seed = /<script id="media-data" type="application\/json">([^<]+)<\/script>/.exec(html);
-      if (!seed) return reply({message:'仓库里的页面缺少默认挂饰。'},409);
-      for (const item of JSON.parse(seed[1]).items) allowed.set(item.src,item);
-    }
+    const manifest = JSON.parse(await github('/contents/'+path+'?ref='+head, 'GET', undefined, true));
+    const allowed = new Map(manifest.items.map(item => [item.src,item]));
 
     const changes = [];
     const items = [];
@@ -73,6 +62,7 @@ export default async function onRequest({request, env}) {
     for(const source of allowed.keys()){
       if(managed.test(source)&&!retained.has(source)) changes.push({path:folder+'/'+source.split('/').pop(),mode:'100644',type:'blob',sha:null});
     }
+    if (!changes.length && JSON.stringify(items) === JSON.stringify(manifest.items)) return reply({items,revision:head});
     changes.push({path,mode:'100644',type:'blob',content:JSON.stringify({items})});
     const base=await github('/git/commits/'+head);
     const tree=await github('/git/trees','POST',{base_tree:base.tree.sha,tree:changes});
