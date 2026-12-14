@@ -278,13 +278,13 @@ async function saveGallery(nextEntries) {
   entries = persisted;
   revision = await loadHead();
   buildCards();
-  report('已保存。所有人刷新页面即可看到更新。');
+  report('已保存！照片已上传，约 1 分钟后所有人刷新即可看到。');
 }
 
 
 function mediaUrl(source) {
-  if (!revision || !managedPath.test(source)) return source;
-  return 'https://raw.githubusercontent.com/' + repo + '/' + revision + '/' + folder + '/' + source.split('/').pop();
+  if (!managedPath.test(source)) return source;
+  return 'https://winkjie.github.io/' + folder + '/' + source.split('/').pop();
 }
 
 async function initialize() {
