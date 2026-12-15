@@ -69,10 +69,10 @@ body {
     width: 40%;
     height: 100%;
     flex-direction: column;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 6px;
     padding: 20px 16px;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -95,11 +95,14 @@ body {
 }
 
 .ide img {
-    width: 100px;
-    height: 100px;
+    /* 自适应：宽度跟随容器与视口，高度由比例决定，不变形 */
+    width: clamp(72px, 18vw, 112px);
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
     flex-shrink: 0;
     border-radius: 50%;
-    margin-bottom: 10px;
+    margin-bottom: 6px;
     box-shadow: 10px 10px 18px rgba(0, 0, 0, .7);
     transition: all .3s;
 }
@@ -127,34 +130,47 @@ li {
     line-height: 1.5;
 }
 
+.ide > .section-title {
+    margin-top: 18px;
+    white-space: nowrap;
+}
+
 .fa-map-marker {
     color: #CC3399;
     margin: 0 6px;
 }
 
-.ide ul {
+/* 图标网格：自动居中换行、间距均匀，不再挤成一团 */
+.ide .icon-grid {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: center;
-    max-width: 100%;
+    align-content: center;
+    gap: 14px 18px;
+    width: 100%;
+    max-width: 320px;
+    margin: 4px auto 0;
 }
 
-.ide ul li {
-    margin: 0 10px;
-    margin-top: 15px;
+.ide .icon-grid li {
     list-style: none;
+    margin: 0;
 }
 
-.ide ul li .ico {
+.ide .icon-grid .ico {
     position: relative;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
     font-size: 16px;
     color: #ffe609;
     cursor: default;
 }
 
-.ide ul li .ico::after {
+.ide .icon-grid .ico::after {
     position: absolute;
     content: '';
     top: 100%;
@@ -165,16 +181,16 @@ li {
     transition: all .5s;
 }
 
-.ide ul li .ico:hover {
+.ide .icon-grid .ico:hover {
     color: #ffe609ce;
 }
 
-.ide ul li .ico:hover::after {
+.ide .icon-grid .ico:hover::after {
     left: 0%;
     width: 100%;
 }
 
-.ide ul li .ico i {
+.ide .icon-grid .ico i {
     font-size: 22px;
 }
 
@@ -221,27 +237,30 @@ li {
     }
 
     .ide img {
-        width: 84px;
-        height: 84px;
-        margin-bottom: 6px;
+        width: clamp(76px, 22vw, 96px);
     }
 
     .ide h2 {
-        margin: 14px 0 10px;
+        margin: 12px 0 8px;
         font-size: clamp(18px, 5vw, 22px);
     }
 
     .ide > span {
-        margin: 4px 0;
+        margin: 3px 0;
         font-size: 13px;
     }
 
-    .ide ul li {
-        margin: 0 8px;
-        margin-top: 10px;
+    .ide .icon-grid {
+        gap: 12px 14px;
+        max-width: 100%;
     }
 
-    .ide ul li .ico i {
+    .ide .icon-grid .ico {
+        width: 32px;
+        height: 32px;
+    }
+
+    .ide .icon-grid .ico i {
         font-size: 20px;
     }
 }
@@ -259,8 +278,6 @@ li {
 
     .ide img {
         width: 56px;
-        height: 56px;
-        margin-bottom: 4px;
     }
 
     .ide h2 {
@@ -268,7 +285,7 @@ li {
         font-size: 18px;
     }
 
-    .ide ul li {
-        margin-top: 6px;
+    .ide .icon-grid {
+        gap: 8px 12px;
     }
 }
