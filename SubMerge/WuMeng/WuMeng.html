@@ -35,34 +35,37 @@ dialog::backdrop{background:#02070acc}
 #preview img,#preview video{display:block;max-width:100%;max-height:65dvh}
 #status{min-height:1.4em}
 [hidden]{display:none!important}
-/* ---- 开场转场：纯 CSS，约 3.8s 自动隐去，退场后不拦截点击 ---- */
-#intro{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at 50% 42%,#0d2623 0%,#030b12 64%);display:grid;place-items:center;overflow:hidden;animation:introCurtain 3.8s ease forwards}
-#intro .intro-stage{text-align:center;animation:introRise 3.8s ease forwards}
-#intro .intro-tree{width:clamp(56px,10vw,84px);height:auto;filter:drop-shadow(0 0 16px #7de5be88);animation:introTree 3.8s ease forwards}
-#intro .intro-en{margin:.6em 0 0;color:#7de5be;letter-spacing:.4em;text-indent:.4em;font:400 clamp(10px,1.5vw,13px)/1.4 system-ui,sans-serif;animation:introIn .9s ease .2s both}
-#intro .intro-cn{margin:.35em 0 0;color:#fff8e9;font:400 clamp(25px,5vw,42px)/1.25 "Songti SC",SimSun,serif;letter-spacing:.1em;text-shadow:0 0 26px #e4c59766;animation:introIn .9s ease .5s both}
-#intro .intro-sub{margin:.9em 0 0;color:#f3e2c7c9;font:400 clamp(12px,1.8vw,16px)/1.5 "Songti SC",SimSun,serif;letter-spacing:.12em;animation:introIn .9s ease 1s both}
-#intro .intro-spark{position:absolute;top:-8px;left:50%;width:2px;height:2px;border-radius:50%;background:#fff8e9;box-shadow:-180px 70px 0 0 #fff8e9aa,-130px 190px 0 1px #ffe09e88,-80px 100px 0 0 #7de5beaa,-40px 230px 0 1px #fff8e966,10px 130px 0 0 #fff8e9aa,55px 250px 0 1px #ffe09e88,105px 90px 0 0 #7de5beaa,155px 200px 0 1px #fff8e966,95px 310px 0 0 #fff8e9aa,-115px 330px 0 0 #ffe09e88,0 55px 0 0 #7de5beaa,-200px 275px 0 1px #fff8e966;animation:introSnow 3.4s linear forwards}
-@keyframes introCurtain{0%,66%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
-@keyframes introRise{0%{transform:translateY(12px)}24%,66%{transform:translateY(0)}100%{transform:translateY(-10px)}}
-@keyframes introTree{0%{transform:scale(.8) rotate(-4deg);opacity:0}24%{transform:scale(1) rotate(0);opacity:1}70%{transform:scale(1.03);opacity:1}100%{transform:scale(1.14);opacity:0}}
-@keyframes introIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-@keyframes introSnow{0%{transform:translateY(-30px);opacity:0}18%{opacity:1}100%{transform:translateY(160px);opacity:0}}
+/* ---- 圣诞夜开场：纯 CSS，约 6s 柔和退场，退场后不拦截点击 ---- */
+#intro{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at 50% 38%,#0d1c26 0%,#050b14 52%,#02050a 100%);display:grid;place-items:center;overflow:hidden;animation:introCurtain 6s ease-in-out forwards}
+#intro .intro-stage{position:relative;z-index:2;text-align:center;animation:introRise 6s ease-in-out forwards}
+#intro .intro-tree{width:clamp(60px,11vw,92px);height:auto;filter:drop-shadow(0 0 20px #7de5be99);animation:introTree 6s ease-in-out forwards}
+#intro .intro-en{margin:.9em 0 0;color:#8fdcc0;letter-spacing:.5em;text-indent:.5em;font:400 clamp(10px,1.5vw,13px)/1.4 system-ui,sans-serif;animation:introIn 1.6s ease .9s both}
+#intro .intro-cn{margin:.5em 0 0;color:#fff8e9;font:400 clamp(27px,5.5vw,46px)/1.25 "Songti SC",SimSun,serif;letter-spacing:.14em;text-shadow:0 0 30px #e4c59788;animation:introIn 1.6s ease 1.7s both}
+#intro .intro-sub{margin:1.1em 0 0;color:#f3e2c7c9;font:400 clamp(12px,1.8vw,16px)/1.6 "Songti SC",SimSun,serif;letter-spacing:.16em;animation:introIn 1.6s ease 2.6s both}
+#intro .intro-spark{position:absolute;inset:0;z-index:1;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff8e9cc,transparent),radial-gradient(1.5px 1.5px at 28% 32%,#ffe0a8aa,transparent),radial-gradient(2px 2px at 44% 14%,#fff8e9bb,transparent),radial-gradient(1.5px 1.5px at 62% 26%,#7de5be99,transparent),radial-gradient(1.5px 1.5px at 78% 16%,#fff8e9cc,transparent),radial-gradient(2px 2px at 88% 36%,#ffe0a8aa,transparent),radial-gradient(1.5px 1.5px at 18% 52%,#fff8e999,transparent),radial-gradient(1.5px 1.5px at 72% 58%,#fff8e9bb,transparent),radial-gradient(2px 2px at 35% 68%,#ffe0a8aa,transparent),radial-gradient(1.5px 1.5px at 55% 78%,#fff8e999,transparent),radial-gradient(1.5px 1.5px at 82% 72%,#7de5be99,transparent);animation:introStars 5s ease-in-out forwards}
+#intro .intro-snow{position:absolute;inset:0;z-index:1;pointer-events:none;background-image:radial-gradient(2px 2px at 22% -5%,#ffffffcc,transparent),radial-gradient(1.5px 1.5px at 46% -12%,#ffffffaa,transparent),radial-gradient(2px 2px at 68% -8%,#ffffffbb,transparent),radial-gradient(1.5px 1.5px at 84% -15%,#ffffff99,transparent),radial-gradient(2px 2px at 34% -20%,#ffffffaa,transparent),radial-gradient(1.5px 1.5px at 58% -4%,#ffffffcc,transparent);background-size:100% 100%;animation:introSnow 5.5s linear forwards}
+@keyframes introCurtain{0%,12%{opacity:0;visibility:visible}24%,68%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+@keyframes introRise{0%{transform:translateY(16px)}30%,68%{transform:translateY(0)}100%{transform:translateY(-12px)}}
+@keyframes introTree{0%{opacity:0;transform:translateY(10px) scale(.86)}28%{opacity:1;transform:translateY(0) scale(1)}68%{opacity:1;transform:scale(1.02)}100%{opacity:0;transform:scale(1.1)}}
+@keyframes introIn{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes introStars{0%{opacity:0}30%,72%{opacity:1}100%{opacity:0}}
+@keyframes introSnow{0%{transform:translateY(-40px);opacity:0}16%{opacity:.9}75%{opacity:.6}100%{transform:translateY(115vh);opacity:0}}
 @media (prefers-reduced-motion:reduce){#intro,#intro *{animation-duration:.01s!important}}
 </style>
 </head>
 <body>
 <div id="intro" aria-hidden="true">
   <div class="intro-spark"></div>
+  <div class="intro-snow"></div>
   <div class="intro-stage">
     <svg class="intro-tree" viewBox="0 0 64 64" aria-hidden="true">
       <path d="M32 5 21 23h6L15 39h10l-6 9h30l-6-9h10L37 23h6Z" fill="#7de5be"/>
       <rect x="29.5" y="47" width="5" height="7" rx="1" fill="#c08e5c"/>
       <circle cx="32" cy="5" r="3.4" fill="#ffe09e"/>
     </svg>
-    <p class="intro-en">MERRY CHRISTMAS</p>
-    <p class="intro-cn">把圣诞夜寄给你</p>
-    <p class="intro-sub">这一夜，只为你点亮</p>
+    <p class="intro-en">CHRISTMAS EVE</p>
+    <p class="intro-cn">圣诞快乐</p>
+    <p class="intro-sub">愿这一夜的星光，都落在你身上</p>
   </div>
 </div>
 <canvas id="sky" aria-hidden="true"></canvas>
