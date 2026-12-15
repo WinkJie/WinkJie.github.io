@@ -120,13 +120,15 @@ li {
     list-style: none;
 }
 
-.ide ul li a {
+.ide ul li .ico {
     position: relative;
+    display: inline-block;
     font-size: 16px;
     color: #ffe609;
+    cursor: default;
 }
 
-.ide ul li a::after {
+.ide ul li .ico::after {
     position: absolute;
     content: '';
     top: 100%;
@@ -137,16 +139,16 @@ li {
     transition: all .5s;
 }
 
-.ide ul li a:hover {
+.ide ul li .ico:hover {
     color: #ffe609ce;
 }
 
-.ide ul li a:hover::after {
+.ide ul li .ico:hover::after {
     left: 0%;
     width: 100%;
 }
 
-.ide ul li a i {
+.ide ul li .ico i {
     /* width: 10px;
 eight: 10px; */
     font-size: 22px;

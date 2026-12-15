@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -9,102 +9,59 @@
     <meta name="description" content="简单且渺小">
     <link rel="stylesheet" href="css/style.css">
     <link rel="icon" href="WinkJiePersonalWeb/img/8956.jpg">
-    <script type="text/javascript" src="js/jquery.min.js"></script>
-    <meta http-equiv="refresh" content="3;WinkJie/">
-
-    <!-- 引用百度cdn公共库网站托管的Jquery，不成功则使用本地Jquery。 -->
-    <script src="http://libs.baidu.com/jquery/1.11.1/jquery.min.js" type="text/javascript"></script>
-    <script>!window.jQuery && document.write('<script src="js/jquery-1.11.1.min.js"><\/script >');</script>
     <link href="bwgjgdmb_v1.8/main.css" rel="stylesheet" type="text/css">
-
-    <!--<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.css">-->
-    <!--<link rel="stylesheet" href="https://cdn.bootcss.com/font-awesome/4.3.0/css/font-awesome.min.css">-->
-    <link rel="stylesheet" href="./css/APlayer.min.css">
     <link rel="stylesheet" href="./css/font-awesome.min.css">
-
-
-    <!--<link rel="stylesheet" href="DayWork/static/css/font-awesome.min.css">-->
-<!--    <link href="http://cdn.bootcss.com/font-awesome/4.3.0/css/font-awesome.min.css" rel="stylesheet">-->
 </head>
 <body>
     <div class="box">
-        <!-- 动态背景 -->
-        <video src="bg.mp4" autoplay muted loop></video>
+        <!-- 动态背景：自动播放、静音、循环 -->
+        <video src="bg.mp4" autoplay muted loop playsinline></video>
 
         <div class="content">
-<!--       <div class="picture">
-              <img src="imgaes/1.jpg" alt="">
-           </div>-->
             <div class="ide">
-<!--                <img src="https://q1.qlogo.cn/g?b=qq&nk=1401184612&s=100" alt="">-->
-                <img src="WinkJiePersonalWeb/img/liqin.jpg">
+                <img src="WinkJiePersonalWeb/img/liqin.jpg" alt="头像">
                 <h2> °DeliZzz° 的 个人网页</h2>
                 <span><i class="fa fa-map-marker fa-lg"></i>广东 . 深圳</span>
                 <span>爱好：编程丶健身丶睡觉 | 打游戏</span>
                 <span>凡前呼后拥才敢说话的人，心底必然藏着怯弱。</span>
-                <span>---------联系站长---------</span>
-<!--                <ul>-->
-<!--                    <li><a href="#" title="个人主页"><i class="fa fa-map-marker"></i></a></li>-->
-<!--                </ul>-->
+
+                <span style="margin-top: 25px">---------个人标签---------</span>
                 <ul>
-<!--                    <li><a href="#" title="个人主页"><i class="fa fa-paper-plane-o"></i></a></li>-->
-                    <li><a href="./WinkJiePersonalWeb/" target="_blank" title="查看个人信息"><i class="fa fa-user-plus"></i></a></li>
+                    <li><span class="ico" title="个人"><i class="fa fa-user-plus"></i></span></li>
                 </ul>
-                <span style="margin-top: 25px">---------娱乐工具---------</span>
+
+                <span style="margin-top: 25px">---------兴趣展示---------</span>
                 <ul>
-                    <li> <a href="./2048Online/" title="2048Game"><i class="fa fa-cart-arrow-down"></i></a></li>
-                    <li> <a href="./520Heart/" title="520Love"><i class="fa fa-adjust"></i></a></li>
+                    <li><span class="ico" title="2048"><i class="fa fa-cart-arrow-down"></i></span></li>
+                    <li><span class="ico" title="爱心"><i class="fa fa-adjust"></i></span></li>
                 </ul>
                 <ul>
-                    <li> <a href="./dogdate/" title="舔狗日记"><i class="fa fa-users"></i></a></li>
-                    <li> <a href="./HeartBeat/" title="爱心"><i class="fa fa-heart"></i></a></li>
-                    <li> <a href="./newYearFireworks/" title="新年祝福"><i class="fa fa-car"></i></a></li>
-                    <li> <a href="./test/" title="除夕烟花1"><i class="fa fa-angle-double-up"></i></a></li>
-                    <li> <a href="./test/indexss.html" title="除夕烟花2"><i class="fa fa-binoculars"></i></a></li>
+                    <li><span class="ico" title="日常"><i class="fa fa-users"></i></span></li>
+                    <li><span class="ico" title="心动"><i class="fa fa-heart"></i></span></li>
+                    <li><span class="ico" title="新年"><i class="fa fa-car"></i></span></li>
+                    <li><span class="ico" title="烟花"><i class="fa fa-angle-double-up"></i></span></li>
+                    <li><span class="ico" title="烟花"><i class="fa fa-binoculars"></i></span></li>
                 </ul>
                 <ul>
-                    <li> <a href="./yanhua/" title="除夕烟花3"><i class="fa fa-camera"></i></a></li>
-                    <li> <a href="./PersonalCenter/" title="个人主页2"><i class="fa fa-youtube-play"></i></a></li>
-                    <li> <a href="./bwgjgdmb_v1.8/" title="博闻广记网站"><i class="fa fa-youtube"></i></a></li>
-                    <li> <a href="./qingeditor_v1.0/" title="编辑器"><i class="fa fa-wifi"></i></a></li>
-                    <li> <a href="./xywz/" title="校园搜索页"><i class="fa fa-usd"></i></a></li>
+                    <li><span class="ico" title="摄影"><i class="fa fa-camera"></i></span></li>
+                    <li><span class="ico" title="视频"><i class="fa fa-youtube-play"></i></span></li>
+                    <li><span class="ico" title="网站"><i class="fa fa-youtube"></i></span></li>
+                    <li><span class="ico" title="编辑"><i class="fa fa-wifi"></i></span></li>
+                    <li><span class="ico" title="搜索"><i class="fa fa-usd"></i></span></li>
                 </ul>
                 <ul>
-                    <li> <a href="lytxym_v1.0/" title="暗夜风格"><i class="fa fa-bar-chart"></i></a></li>
-                    <li> <a href="WinkJiePersonalWeb/jianli.html" title="下载简历"><i class="fa fa-download"></i></a></li>
-                    <li> <a href="./MainIndex1.0/" target="_blank" title="°DeliZzz°个人主页"><i class="fa fa-download"></i></a></li>
-                    <li> <a href="./MainIndex1.0/" target="_blank" title="°DeliZzz°个人主页"><i class="fa fa-wechat"></i></a></li>                  
+                    <li><span class="ico" title="图表"><i class="fa fa-bar-chart"></i></span></li>
+                    <li><span class="ico" title="下载"><i class="fa fa-download"></i></span></li>
+                    <li><span class="ico" title="主页"><i class="fa fa-download"></i></span></li>
+                    <li><span class="ico" title="联系"><i class="fa fa-wechat"></i></span></li>
                 </ul>
-                <ul>                   
-                    <li> <a href="./SubMerge/main.html" target="_blank" title="°吴萌萌萌萌萌萌~°"><i class="fa fa-wechat"></i></a></li>
-                    <li> <a href="./SubMerge/main1.html" target="_blank" title="°吴萌萌萌萌萌萌~°"><i class="fa fa-wechat"></i></a></li>
-                    <li> <a href="./SubMerge/index.html" target="_blank" title="°吴萌萌萌萌萌萌~°"><i class="fa fa-wechat"></i></a></li>
-                    
+                <ul>
+                    <li><span class="ico" title="朋友"><i class="fa fa-wechat"></i></span></li>
+                    <li><span class="ico" title="朋友"><i class="fa fa-wechat"></i></span></li>
+                    <li><span class="ico" title="朋友"><i class="fa fa-wechat"></i></span></li>
                 </ul>
             </div>
         </div>
     </div>
-    <div id="aplayer" class="aplayer" data-order="random" data-id="5210965038" data-server="netease" data-type="playlist" data-fixed="true" data-autoplay="true" data-volume="0.8"></div>
-    <!-- aplayer -->
-    <!--<script src="https://cdn.staticfile.org/jquery/3.2.1/jquery.min.js"></script>-->
-    <!--<script src="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.js"></script>-->
-    <!--<script src="https://cdn.jsdelivr.net/npm/meting@1.2.0/dist/Meting.min.js"></script>-->
-    <!--<script src="https://cdn.jsdelivr.net/gh/kaygb/kaygb@master/layer/layer.js"></script>-->
-    <!--<script src="https://cdn.jsdelivr.net/gh/kaygb/kaygb@master/js/v3.js"></script>-->
-
-    <script src="js/jquery.min.js"></script>
-    <script src="js/APlayer.min.js"></script>
-    <script src="js/Meting.min.js"></script>
-    <script src="js/layer.js"></script>
-    <script src="js/v3.js"></script>
-    <!-- end_aplayer -->
 </body>
 </html>
-    
-<!--Mixed Content: The page at 'https://10bf3638.r5.cpolar.top/' was loaded over HTTPS,
- but requested an insecure stylesheet 'http://cdn.bootcss.com/font-awesome/4.3.0/css/font-awesome.min.css'.
- This request has been blocked; the content must be served over HTTPS.
- 页面是通过https加载，那么代码中不能应用http网络文件
- 此请求已被阻止;内容必须通过 HTTPS 提供。
-
- -->
