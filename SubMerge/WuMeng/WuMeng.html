@@ -35,38 +35,30 @@ dialog::backdrop{background:#02070acc}
 #preview img,#preview video{display:block;max-width:100%;max-height:65dvh}
 #status{min-height:1.4em}
 [hidden]{display:none!important}
-/* ---- 圣诞夜开场：纯 CSS，约 6s 柔和退场，退场后不拦截点击 ---- */
-#intro{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at 50% 38%,#0d1c26 0%,#050b14 52%,#02050a 100%);display:grid;place-items:center;overflow:hidden;animation:introCurtain 6s ease-in-out forwards}
-#intro .intro-stage{position:relative;z-index:2;text-align:center;animation:introRise 6s ease-in-out forwards}
-#intro .intro-tree{width:clamp(60px,11vw,92px);height:auto;filter:drop-shadow(0 0 20px #7de5be99);animation:introTree 6s ease-in-out forwards}
-#intro .intro-en{margin:.9em 0 0;color:#8fdcc0;letter-spacing:.5em;text-indent:.5em;font:400 clamp(10px,1.5vw,13px)/1.4 system-ui,sans-serif;animation:introIn 1.6s ease .9s both}
-#intro .intro-cn{margin:.5em 0 0;color:#fff8e9;font:400 clamp(27px,5.5vw,46px)/1.25 "Songti SC",SimSun,serif;letter-spacing:.14em;text-shadow:0 0 30px #e4c59788;animation:introIn 1.6s ease 1.7s both}
-#intro .intro-sub{margin:1.1em 0 0;color:#f3e2c7c9;font:400 clamp(12px,1.8vw,16px)/1.6 "Songti SC",SimSun,serif;letter-spacing:.16em;animation:introIn 1.6s ease 2.6s both}
-#intro .intro-spark{position:absolute;inset:0;z-index:1;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff8e9cc,transparent),radial-gradient(1.5px 1.5px at 28% 32%,#ffe0a8aa,transparent),radial-gradient(2px 2px at 44% 14%,#fff8e9bb,transparent),radial-gradient(1.5px 1.5px at 62% 26%,#7de5be99,transparent),radial-gradient(1.5px 1.5px at 78% 16%,#fff8e9cc,transparent),radial-gradient(2px 2px at 88% 36%,#ffe0a8aa,transparent),radial-gradient(1.5px 1.5px at 18% 52%,#fff8e999,transparent),radial-gradient(1.5px 1.5px at 72% 58%,#fff8e9bb,transparent),radial-gradient(2px 2px at 35% 68%,#ffe0a8aa,transparent),radial-gradient(1.5px 1.5px at 55% 78%,#fff8e999,transparent),radial-gradient(1.5px 1.5px at 82% 72%,#7de5be99,transparent);animation:introStars 5s ease-in-out forwards}
-#intro .intro-snow{position:absolute;inset:0;z-index:1;pointer-events:none;background-image:radial-gradient(2px 2px at 22% -5%,#ffffffcc,transparent),radial-gradient(1.5px 1.5px at 46% -12%,#ffffffaa,transparent),radial-gradient(2px 2px at 68% -8%,#ffffffbb,transparent),radial-gradient(1.5px 1.5px at 84% -15%,#ffffff99,transparent),radial-gradient(2px 2px at 34% -20%,#ffffffaa,transparent),radial-gradient(1.5px 1.5px at 58% -4%,#ffffffcc,transparent);background-size:100% 100%;animation:introSnow 5.5s linear forwards}
-@keyframes introCurtain{0%,12%{opacity:0;visibility:visible}24%,68%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
-@keyframes introRise{0%{transform:translateY(16px)}30%,68%{transform:translateY(0)}100%{transform:translateY(-12px)}}
-@keyframes introTree{0%{opacity:0;transform:translateY(10px) scale(.86)}28%{opacity:1;transform:translateY(0) scale(1)}68%{opacity:1;transform:scale(1.02)}100%{opacity:0;transform:scale(1.1)}}
-@keyframes introIn{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:translateY(0)}}
-@keyframes introStars{0%{opacity:0}30%,72%{opacity:1}100%{opacity:0}}
-@keyframes introSnow{0%{transform:translateY(-40px);opacity:0}16%{opacity:.9}75%{opacity:.6}100%{transform:translateY(115vh);opacity:0}}
+/* ---- 星海圣诞夜开场：星尘聚树，约 8s 柔和退场，退场后不拦截点击 ---- */
+#intro{position:fixed;inset:0;z-index:9999;overflow:hidden;background:radial-gradient(ellipse at 50% 34%,#1a1030 0%,#0a0718 46%,#03020a 100%);animation:introCurtain 8s ease-in-out forwards}
+#intro canvas{position:absolute;inset:0;width:100%;height:100%}
+#intro .intro-stage{position:absolute;left:5%;right:5%;top:42%;z-index:2;text-align:center;pointer-events:none}
+#intro .intro-en{color:#d9b8e6;letter-spacing:.5em;text-indent:.5em;font:400 clamp(10px,1.5vw,13px)/1.4 Consolas,monospace;animation:introIn 1.6s ease 3.4s both}
+#intro .intro-cn{margin:.35em 0 0;color:#fff2d2;font:italic 400 clamp(28px,5.5vw,48px)/1.2 Georgia,"Songti SC",serif;letter-spacing:.1em;text-shadow:0 0 28px #f48ccf88;animation:introIn 1.6s ease 4.2s both}
+#intro .intro-sub{margin:1em 0 0;color:#f7cde6;font:400 clamp(12px,1.8vw,17px)/1.9 "Microsoft YaHei",sans-serif;letter-spacing:.14em;white-space:pre-line;animation:introIn 1.6s ease 5s both}
+#intro .intro-glass{position:absolute;left:0;right:0;bottom:11%;z-index:2;text-align:center;font:400 clamp(20px,3vw,44px) Georgia,serif;letter-spacing:.24em;color:transparent;-webkit-text-stroke:1px #e7abd2aa;filter:drop-shadow(0 0 8px #ff93c7);opacity:0;pointer-events:none;animation:introGlass 1.8s ease 5.8s forwards}
+@keyframes introCurtain{0%,10%{opacity:0;visibility:visible}24%,76%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+@keyframes introIn{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes introGlass{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#intro,#intro *{animation-duration:.01s!important}}
 </style>
 </head>
 <body>
 <div id="intro" aria-hidden="true">
-  <div class="intro-spark"></div>
-  <div class="intro-snow"></div>
+  <canvas id="intro-dust"></canvas>
   <div class="intro-stage">
-    <svg class="intro-tree" viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M32 5 21 23h6L15 39h10l-6 9h30l-6-9h10L37 23h6Z" fill="#7de5be"/>
-      <rect x="29.5" y="47" width="5" height="7" rx="1" fill="#c08e5c"/>
-      <circle cx="32" cy="5" r="3.4" fill="#ffe09e"/>
-    </svg>
-    <p class="intro-en">CHRISTMAS EVE</p>
-    <p class="intro-cn">圣诞快乐</p>
-    <p class="intro-sub">愿这一夜的星光，都落在你身上</p>
+    <p class="intro-en">MERRY CHRISTMAS · 2026</p>
+    <p class="intro-cn">把圣诞夜寄给你</p>
+    <p class="intro-sub">满天的星光，只为聚成这一棵树
+愿这一夜的温柔，都落在你身上</p>
   </div>
+  <div class="intro-glass">星光如愿</div>
 </div>
 <canvas id="sky" aria-hidden="true"></canvas>
 <header>
@@ -89,6 +81,58 @@ dialog::backdrop{background:#02070acc}
   <div id="preview"></div>
   <div class="dialog-actions"><button id="previous">← 上一个</button><button id="remove">删除这一项</button><button id="next">下一个 →</button></div>
 </dialog>
+<script>
+(function(){
+  var intro=document.getElementById('intro');
+  var cv=document.getElementById('intro-dust');
+  if(!intro||!cv)return;
+  var ctx=cv.getContext('2d');
+  var reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var palette=['#ffd1e6','#ff82be','#f6c5ff','#a9cfff','#fff2d2'];
+  var W=0,H=0,unit=0,dpr=1;
+  function resize(){W=innerWidth;H=innerHeight;unit=Math.min(W,H);dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+  addEventListener('resize',resize);resize();
+  var N=reduced?220:1100;
+  var dust=Array.from({length:N},function(_,i){
+    var branch=i%11,row=Math.random();
+    var y=(branch+row)/11;
+    var radius=(.025+.46*y)*(.48+.52*Math.pow(row,1.8));
+    var angle=i*2.399963;
+    var spin=.6+Math.random()*.05;
+    return {y:y,r:radius,a:angle,spin:spin,size:.6+Math.pow(Math.random(),5)*1.9,tone:i%5,
+      sx:Math.random()*W,sy:Math.random()*H,delay:Math.random()*2.4};
+  });
+  var start=performance.now(),DUR=8200,online=true;
+  intro.addEventListener('click',function(){online=false});
+  function frame(now){
+    if(!intro.isConnected)return;
+    var t=(now-start)/1000;
+    ctx.clearRect(0,0,W,H);
+    var cx=W/2,cy=H*.5;
+    var gather=Math.min(1,Math.max(0,(t-0.3)/3.2));
+    var e=gather*gather*(3-2*gather);
+    for(var i=0;i<dust.length;i++){
+      var d=dust[i];
+      var a=d.a+ (online?t*.12:0)*d.spin;
+      var rr=d.r*unit*e;
+      var tx=cx+Math.cos(a)*rr;
+      var ty=cy+(d.y-.5)*unit*1.05*e;
+      var p=Math.min(1,Math.max(0,(t-d.delay)/2.2));
+      var pe=p*p*(3-2*p);
+      var x=d.sx+(tx-d.sx)*pe;
+      var y=d.sy+(ty-d.sy)*pe;
+      var twinkle=.55+.45*Math.sin(t*2.4+i*.7);
+      var fadeIn=Math.min(1,t/1.2);
+      ctx.globalAlpha=fadeIn*twinkle*(.5+.5*e);
+      ctx.fillStyle=palette[d.tone];
+      ctx.fillRect(x,y,d.size,d.size);
+    }
+    ctx.globalAlpha=1;
+    if(t<DUR/1000+0.5)requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
 <script id="media-data" type="application/json">{"items":[{"src":"./pic/1239594.jpg","name":"1239594.jpg","kind":"image"},{"src":"./pic/298322939f85428780f50a38a4f4023c.jpg","name":"298322939f85428780f50a38a4f4023c.jpg","kind":"image"},{"poster":"./pic/298322939f85428780f50a38a4f4023c_thumb.jpg","src":"./pic/298322939f85428780f50a38a4f4023c.mp4","name":"298322939f85428780f50a38a4f4023c.mp4","kind":"video"},{"src":"./pic/730d8f0ea33f6fd153b7b7a8c642793f.jpg","name":"730d8f0ea33f6fd153b7b7a8c642793f.jpg","kind":"image"},{"poster":"./pic/730d8f0ea33f6fd153b7b7a8c642793f_thumb.jpg","src":"./pic/730d8f0ea33f6fd153b7b7a8c642793f.mp4","name":"730d8f0ea33f6fd153b7b7a8c642793f.mp4","kind":"video"},{"src":"./pic/7acabbc938a973d1cc06370d0296c94f.jpg","name":"7acabbc938a973d1cc06370d0296c94f.jpg","kind":"image"},{"poster":"./pic/7acabbc938a973d1cc06370d0296c94f_thumb.jpg","src":"./pic/7acabbc938a973d1cc06370d0296c94f.mp4","name":"7acabbc938a973d1cc06370d0296c94f.mp4","kind":"video"},{"src":"./pic/7b3c89e4c95a8722f52241814d4aa48b.jpg","name":"7b3c89e4c95a8722f52241814d4aa48b.jpg","kind":"image"},{"poster":"./pic/7b3c89e4c95a8722f52241814d4aa48b_thumb.jpg","src":"./pic/7b3c89e4c95a8722f52241814d4aa48b.mp4","name":"7b3c89e4c95a8722f52241814d4aa48b.mp4","kind":"video"},{"src":"./pic/964b310fd28c62008ee8e224cb0e0af9_thumb.jpg","name":"964b310fd28c62008ee8e224cb0e0af9_thumb.jpg","kind":"image"},{"src":"./pic/f5cb38739d426fa64e821eaa0bd43cf8_thumb.jpg","name":"f5cb38739d426fa64e821eaa0bd43cf8_thumb.jpg","kind":"image"}],"published":false}</script>
 <script src="./wumeng-tree.js" defer></script>
 <script src="./wumeng-editor.js" defer></script>
